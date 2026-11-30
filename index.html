@@ -310,12 +310,12 @@ body.boss #escChip,body.boss #donateBtn{display:none}
     <b>☕ 개발자 후원</b><br>
     재밌게 즐기셨다면 커피 한 잔 값으로 응원해 주세요. 서버비와 새 게임 개발에 쓰여요.
     <div class="acct">카카오뱅크<br><b>3333-16-8333186</b><br>예금주 이윤익</div>
-    <span style="font-size:12px;color:#666">게임 방법 · 개인정보처리방침: <a href="guide.html" target="_blank">게임 안내</a> · <a href="privacy.html" target="_blank">개인정보처리방침</a></span>
+    <span style="font-size:12px;color:#666">게임 방법 · 개인정보처리방침: <a href="guide" target="_blank">게임 안내</a> · <a href="privacy" target="_blank">개인정보처리방침</a></span>
   </div>
   <div class="dft"><button class="xb pri" id="dlgCopy">계좌번호 복사</button><button class="xb" id="dlgClose">닫기</button></div>
 </div></div>
 <div id="tabs"><span class="tnav">◀</span><span class="tnav">▶</span><span id="tabList" style="display:flex"></span><span class="tadd">⊕</span></div>
-<div id="statusbar"><span id="stL">준비</span><nav class="sitelinks" aria-label="사이트 안내"><a href="games.html">게임 공략</a><a href="guide.html">이용 안내</a><a href="updates.html">업데이트</a><a href="about.html">소개</a><a href="contact.html">문의</a><a href="privacy.html">개인정보처리방침</a></nav><span id="stR"></span><span class="stBtn" id="escChip" title="업무 화면으로 즉시 전환">⎋ ESC = 업무 화면</span><span class="stBtn" id="donateBtn">☕ 후원</span><span class="stBtn" id="memoBtn">💬 메모</span><span>▦ ▤ ▥</span><span>─────●───── 100%</span></div>
+<div id="statusbar"><span id="stL">준비</span><nav class="sitelinks" aria-label="사이트 안내"><a href="games">게임 공략</a><a href="guide">이용 안내</a><a href="updates">업데이트</a><a href="about">소개</a><a href="contact">문의</a><a href="privacy">개인정보처리방침</a></nav><span id="stR"></span><span class="stBtn" id="escChip" title="업무 화면으로 즉시 전환">⎋ ESC = 업무 화면</span><span class="stBtn" id="donateBtn">☕ 후원</span><span class="stBtn" id="memoBtn">💬 메모</span><span>▦ ▤ ▥</span><span>─────●───── 100%</span></div>
 
 <script>
 'use strict';
@@ -1851,9 +1851,9 @@ function homeHTML(){
   '<tr><td>방 코드</td><td><input id="codeIn" class="xi short" maxlength="8" value="'+rc+'" placeholder="예: K7M2Q" autocomplete="off"></td><td><button class="xb" data-a="join">참가</button></td></tr>'+
   '</table>'+badgeHTML()+'</div><div class="sec"><div class="ttl">비고</div><table class="xt"><tr><th>No</th><th>안내</th></tr>'+
   '<tr><td>1</td><td>최대 10명, 2명부터 바로 할 수 있어요</td></tr>'+
-  '<tr><td style="vertical-align:top;padding-top:3px">2</td><td class="glist">'+HOME_GAMES.map(x=>'<div><b>'+x[0]+' '+x[1]+'</b> <span>'+x[2]+'</span> <a class="glink" href="game-'+x[3]+'.html" target="_blank">공략</a></div>').join('')+'</td></tr>'+
+  '<tr><td style="vertical-align:top;padding-top:3px">2</td><td class="glist">'+HOME_GAMES.map(x=>'<div><b>'+x[0]+' '+x[1]+'</b> <span>'+x[2]+'</span> <a class="glink" href="game-'+x[3]+'" target="_blank">공략</a></div>').join('')+'</td></tr>'+
   '<tr><td>3</td><td>방장이 창을 닫으면 회의실이 사라져요</td></tr>'+
-  '<tr><td>4</td><td><a href="games.html" target="_blank">게임 공략</a> · <a href="guide.html" target="_blank">이용 안내</a> · <a href="updates.html" target="_blank">업데이트 소식</a> · <a href="about.html" target="_blank">사이트 소개</a> · <a href="contact.html" target="_blank">문의</a> · <a href="privacy.html" target="_blank">개인정보처리방침</a></td></tr></table>'+
+  '<tr><td>4</td><td><a href="games" target="_blank">게임 공략</a> · <a href="guide" target="_blank">이용 안내</a> · <a href="updates" target="_blank">업데이트 소식</a> · <a href="about" target="_blank">사이트 소개</a> · <a href="contact" target="_blank">문의</a> · <a href="privacy" target="_blank">개인정보처리방침</a></td></tr></table>'+
   '<div class="esccard"><div class="esctop"><span class="key">ESC</span><b>비상 탈출 버튼</b></div>'+
   '<div>누가 다가오면 <b>ESC 한 번!</b> 게임 화면이 순식간에 <b>4분기 매출 집계표</b>로 바뀌어요.<br>한 번 더 누르면 하던 게임으로 그대로 돌아와요. 게임은 계속 진행 중!</div>'+
   '<button class="xb" data-a="tryesc">👀 지금 눌러보기</button></div>'+
