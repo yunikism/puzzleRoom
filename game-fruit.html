@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>과일 종치기 규칙과 반응속도 공략 - 엑셀 미니게임</title>
+<meta name="description" content="같은 과일이 딱 5개가 되면 움직이는 종을 먼저 클릭하는 온라인 과일 종치기의 규칙, 카드 구성, 판정 방식, 반응속도 공략.">
+<link rel="canonical" href="https://yunikism.kr/game-fruit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="엑셀 미니게임">
+<meta property="og:title" content="과일 종치기 규칙과 반응속도 공략 - 엑셀 미니게임">
+<meta property="og:description" content="같은 과일이 딱 5개가 되면 움직이는 종을 먼저 클릭하는 온라인 과일 종치기의 규칙, 카드 구성, 판정 방식, 반응속도 공략.">
+<meta property="og:image" content="https://yunikism.kr/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23217346'/%3E%3Cpath d='M9 8l14 16M23 8L9 24' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6056528810711682" crossorigin="anonymous"></script>
+<style>
+:root{--g:#217346;--ink:#222;--sub:#595959;--line:#d9d9d9;--soft:#f3f7f4;--navy:#1f3864}
+*{box-sizing:border-box}
+body{margin:0;font-family:'맑은 고딕','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:var(--ink);background:#eef1ef;line-height:1.8;font-size:16px}
+header{background:var(--g);color:#fff}
+.hw{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.logo{color:#fff;text-decoration:none;font-weight:800;font-size:18px;margin-right:auto}
+header nav a{color:#e6f2ea;text-decoration:none;font-size:14px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+header nav a:hover,header nav a.on{background:rgba(255,255,255,.18);color:#fff}
+main{max-width:860px;margin:0 auto;background:#fff;padding:20px 22px 36px;min-height:70vh}
+.crumb{font-size:13px;color:var(--sub)}
+.crumb a{color:var(--sub)}
+h1{font-size:28px;color:var(--navy);margin:6px 0 10px;line-height:1.35}
+h2{font-size:20px;color:var(--navy);border-bottom:2px solid #8ea9db;padding-bottom:4px;margin-top:34px}
+h3{font-size:17px;margin:20px 0 4px}
+.lead{font-size:17px;color:#333}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.meta span{background:var(--soft);border:1px solid #cfe3d6;border-radius:999px;padding:2px 12px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#4472c4;color:#fff;font-weight:600}
+td:first-child,th:first-child{white-space:nowrap}
+tr:nth-child(even) td{background:#f5f8fd}
+.tip{background:#fff8e1;border-left:4px solid #ffc000;padding:10px 14px;margin:12px 0}
+.cta{margin:30px 0 8px}
+.cta a{display:inline-block;background:var(--g);color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:12px 0}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-decoration:none;color:var(--ink);display:block;background:#fff}
+.card:hover{border-color:var(--g);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card b{font-size:17px;color:var(--navy)}
+.card small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.faq dt{font-weight:700;margin-top:14px}
+.faq dd{margin:2px 0 0 0;color:#333}
+.log li{margin-bottom:6px}
+footer{max-width:860px;margin:0 auto;padding:16px;font-size:13px;color:var(--sub);text-align:center}
+footer a{color:var(--sub)}
+@media (max-width:600px){main{padding:16px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="hw"><a class="logo" href="./">📗 엑셀 미니게임</a><nav><a href="./">🎮 게임하기</a><a href="games.html" class="on">📘 게임 공략</a><a href="guide.html">❓ 이용 안내</a><a href="updates.html">📰 업데이트</a><a href="about.html">ℹ️ 소개</a><a href="contact.html">✉️ 문의</a></nav></div></header>
+<main>
+<div class="crumb"><a href="./">홈</a> › <a href="games.html">게임 공략</a> › 과일 종치기</div>
+<h1>🛎️ 과일 종치기 규칙과 반응속도 공략</h1><div class="meta"><span>👥 2~6명</span><span>⏱️ 한 판 5분</span></div>
+<p class="lead">과일 종치기는 차례대로 과일 카드를 뒤집다가 <b>같은 과일이 합쳐서 딱 5개</b>가 되는 순간 종을 먼저 치는 사람이 카드를 가져가는 순발력 게임이에요. 엑셀 미니게임에서는 <b>종이 카드가 뒤집힐 때마다 화면 속 다른 자리로 순간이동</b>해서, 눈치와 마우스 컨트롤을 함께 겨뤄요.</p>
+<h2>카드 구성</h2>
+<p>🍓 딸기, 🍌 바나나, 🍋 레몬, 🍇 포도 4종류이고, 과일마다 14장씩 총 56장이에요.</p>
+<table>
+<tr><th>카드의 과일 수</th><th>1개</th><th>2개</th><th>3개</th><th>4개</th><th>5개</th></tr>
+<tr><td>과일 한 종류당 장수</td><td>5장</td><td>3장</td><td>3장</td><td>2장</td><td>1장</td></tr>
+</table>
+<h2>기본 규칙</h2>
+<ol>
+<li>카드를 똑같이 나눠 갖고, 차례가 되면 <b>카드 뒤집기 버튼이나 스페이스바</b>로 내 앞에 한 장을 펼쳐요. 5초 안에 안 내면 자동으로 뒤집혀요.</li>
+<li>모두의 맨 위 카드에서 같은 과일이 합쳐서 정확히 5개가 되면 🛎️ 종을 클릭해요.</li>
+<li>가장 빨리 친 사람이 펼쳐진 카드를 모두 가져가요.</li>
+<li>5개가 아닌데 치면 다른 사람 모두에게 카드를 1장씩 줘요.</li>
+<li>뒤집을 카드가 다 떨어지면 탈락이에요.</li>
+</ol>
+<h2>승리와 순위</h2>
+<ul>
+<li><b>혼자 남으면 승리</b> (원래 보드게임 규칙과 같아요)</li>
+<li>온라인에서는 너무 길어지지 않게 <b>5분 제한</b>이 있어요. 시간이 끝나면 <b>카드 수 → 종 정답 수 → 오답이 적은 순</b>으로 순위를 정해요.</li>
+</ul>
+<h2>공정한 판정 방식</h2>
+<p>인터넷 속도는 사람마다 달라서, 이 게임은 <b>각자 화면에 카드가 뜬 순간부터 종을 누를 때까지의 시간</b>을 재서 가장 짧은 사람을 승자로 정해요. 또 새 카드가 뜬 직후 0.6초 안에 친 종은 직전 카드 기준으로 판정해서, 간발의 차로 억울하게 벌칙을 받지 않도록 했어요. 종 판정 뒤에는 2초 동안 결과를 보여주고 다시 시작해요.</p>
+<h2>반응속도 공략</h2>
+<ol>
+<li><b>과일별로 따로 세지 말고 "5 만들기"만 보기</b>: 4개짜리 카드가 보이면 1개짜리를, 3개짜리가 보이면 2개짜리를 기다리는 식으로 짝을 미리 떠올리세요.</li>
+<li><b>카드가 바뀐 자리만 보기</b>: 한 번에 바뀌는 카드는 한 장뿐이에요. 새로 뒤집힌 카드와 같은 과일만 다시 세면 돼요.</li>
+<li><b>마우스는 화면 가운데에</b>: 종이 어디로 이동할지 모르니, 커서를 종 영역 한가운데 두면 어느 방향이든 빨리 갈 수 있어요.</li>
+<li><b>성급한 클릭 조심</b>: 오답 한 번에 인원수만큼 카드를 잃어요. 카드가 적을 때는 확실할 때만 치세요.</li>
+<li><b>내 카드가 사라진 뒤에도 기회</b>: 남이 가져가지 않은 내 펼친 카드도 5개를 만드는 데 쓰여요. 판 전체를 보세요.</li>
+</ol>
+<h2>자주 묻는 질문</h2>
+<dl class="faq">
+<dt>과일 5개짜리 카드 한 장만 있어도 치나요?</dt><dd>네. 다른 카드와 상관없이 같은 과일이 정확히 5개면 되니까, 5개짜리 카드 한 장만 보여도 종을 칠 수 있어요.</dd>
+<dt>같은 과일이 6개면요?</dt><dd>6개는 오답이에요. 정확히 5개일 때만 정답이에요.</dd>
+</dl>
+<div class="cta"><a href="./">▶ 지금 바로 플레이하기</a></div><h2>다른 게임 공략</h2><div class="cards"><a class="card" href="game-mine.html"><b>💣 지뢰찾기 대전</b><small>1~10명 · 한 판 3~5분</small></a><a class="card" href="game-bingo.html"><b>🔢 빙고</b><small>2~10명 · 한 판 5~10분</small></a><a class="card" href="game-word.html"><b>💬 끝말잇기</b><small>2~10명 · 한 판 5~10분</small></a><a class="card" href="game-omok.html"><b>⚫ 오목</b><small>2명 · 한 판 5~15분</small></a><a class="card" href="game-mafia.html"><b>🕴️ 마피아</b><small>6~10명 · 한 판 15~30분</small></a><a class="card" href="game-liar.html"><b>🤥 라이어 게임</b><small>3~10명 · 한 판 5~10분</small></a><a class="card" href="game-onecard.html"><b>🃏 원카드</b><small>2~6명 · 한 판 5~15분</small></a></div>
+</main>
+<footer>© 2026 엑셀 미니게임 (yunikism.kr) · 문의 <a href="mailto:yunikhaha@naver.com">yunikhaha@naver.com</a><br>
+<a href="games.html">게임 공략</a> · <a href="guide.html">이용 안내</a> · <a href="updates.html">업데이트 소식</a> · <a href="about.html">사이트 소개</a> · <a href="contact.html">문의</a> · <a href="privacy.html">개인정보처리방침</a></footer>
+</body>
+</html>

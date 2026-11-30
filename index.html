@@ -251,11 +251,17 @@ body.boss #shareBtn{display:none}
 #helpTab{cursor:pointer}
 .glist div{line-height:24px;white-space:nowrap}
 .glist span{color:#595959;font-size:12px}
+.glink{font-size:11px;color:#0563c1;margin-left:4px}
 .esccard{border:2px solid #c00000;background:#fff5f5;padding:10px 14px;margin-top:14px;max-width:520px;font-size:13px;line-height:1.7}
 .esctop{display:flex;align-items:center;gap:10px;font-size:16px;color:#c00000;margin-bottom:4px}
 .esccard .key,.key{display:inline-block;background:#fff;border:2px solid #333;border-bottom-width:5px;border-radius:7px;padding:0 10px;font-family:Consolas,monospace;font-weight:700;font-size:15px;color:#222;line-height:24px}
 .esccard .xb{margin-top:6px}
 #escChip{background:#fff2cc;color:#7f6000;font-weight:600}
+.sitelinks{display:flex;gap:10px;font-size:11px;white-space:nowrap;overflow:hidden}
+.sitelinks a{color:#595959;text-decoration:none}
+.sitelinks a:hover{text-decoration:underline;color:#217346}
+body.boss .sitelinks{display:none}
+@media (max-width:900px){.sitelinks{display:none}}
 body.boss #escChip,body.boss #donateBtn{display:none}
 #helpTab:hover{background:rgba(255,255,255,.15)}
 @media (max-width:760px){
@@ -309,7 +315,7 @@ body.boss #escChip,body.boss #donateBtn{display:none}
   <div class="dft"><button class="xb pri" id="dlgCopy">계좌번호 복사</button><button class="xb" id="dlgClose">닫기</button></div>
 </div></div>
 <div id="tabs"><span class="tnav">◀</span><span class="tnav">▶</span><span id="tabList" style="display:flex"></span><span class="tadd">⊕</span></div>
-<div id="statusbar"><span id="stL">준비</span><span id="stR"></span><span class="stBtn" id="escChip" title="업무 화면으로 즉시 전환">⎋ ESC = 업무 화면</span><span class="stBtn" id="donateBtn">☕ 후원</span><span class="stBtn" id="memoBtn">💬 메모</span><span>▦ ▤ ▥</span><span>─────●───── 100%</span></div>
+<div id="statusbar"><span id="stL">준비</span><nav class="sitelinks" aria-label="사이트 안내"><a href="games.html">게임 공략</a><a href="guide.html">이용 안내</a><a href="updates.html">업데이트</a><a href="about.html">소개</a><a href="contact.html">문의</a><a href="privacy.html">개인정보처리방침</a></nav><span id="stR"></span><span class="stBtn" id="escChip" title="업무 화면으로 즉시 전환">⎋ ESC = 업무 화면</span><span class="stBtn" id="donateBtn">☕ 후원</span><span class="stBtn" id="memoBtn">💬 메모</span><span>▦ ▤ ▥</span><span>─────●───── 100%</span></div>
 
 <script>
 'use strict';
@@ -1399,8 +1405,8 @@ const LF={seq:-1,t:0,rang:-1,key:''}; // 내 화면 기준 반응시간 측정�
 const FRUIT={
   name:'과일 종치기',sheet:'과일재고',min:2,max:6,
   desc:'카드를 한 장씩 뒤집다가 같은 과일이 딱 5개가 되면 화면 어딘가로 움직이는 종을 먼저 클릭!',
-  T:{flip:5,limit:300,window:350,minGap:1500,pause:2000,grace:600},
-  // minGap: 카드 사이 최소 간격 · pause: 종 판정 후 쉬는 시간 · grace: 카드가 바뀐 직후 0.6초 안에 친 종은 직전 카드 기준으로 판정
+  T:{flip:5,limit:300,window:350,minGap:250,pause:2000,grace:600},
+  // minGap: 연타 방지용 아주 짧은 간격(0.25초) · pause: 종 판정 후에만 2초 쉬기 · grace: 카드가 바뀐 직후 0.6초 안에 친 종은 직전 카드 기준으로 판정
   start(){
     const ids=S.players.map(p=>p.id).slice(0,6);
     const deck=[];
@@ -1456,7 +1462,7 @@ const FRUIT={
   },
   flip(pid,auto){
     const g=S.g;if(g.stage!=='play'||g.order[g.turn]!==pid)return;
-    if(!auto&&Date.now()-g.lastFlip<this.T.minGap)return; // 너무 빨리 연속으로 못 내게
+    if(!auto&&Date.now()-g.lastFlip<this.T.minGap)return; // 실수로 두 번 눌리는 것만 막기
     const d=g.decks[pid];
     if(d.length){
       g.prevFive=this.isFive(g); // 이 카드 직전 상태가 5개였는지 기억 (간발의 차 판정용)
@@ -1826,14 +1832,14 @@ const GAMES={mine:MINE,bingo:BINGO,word:WORD,omok:OMOK,mafia:MAFIA,liar:LIAR,fru
 
 /* ===================== 화면 ===================== */
 const HOME_GAMES=[
-  ['💣','지뢰찾기 대전','같은 판을 누가 먼저 다 여나 (1~10명)'],
-  ['🔢','빙고','돌아가며 숫자 부르고 3줄 먼저 완성 (2~10명)'],
-  ['💬','끝말잇기','제한시간 안에 단어 잇기, 두음법칙 OK (2~10명)'],
-  ['⚫','오목','흑백 번갈아 5개 먼저 이으면 승리 (2명)'],
-  ['🕴️','마피아','마피아·경찰·의사·시민, 토론과 투표로 범인 찾기 (6~10명)'],
-  ['🤥','라이어 게임','한 명만 제시어를 몰라요, 힌트로 라이어 찾기 (3~10명)'],
-  ['🛎️','과일 종치기','같은 과일이 5개면 움직이는 종을 먼저 클릭 (2~6명)'],
-  ['🃏','원카드','무늬·숫자 맞춰 내고 먼저 다 털기, 공격 카드 있음 (2~6명)']
+  ['💣','지뢰찾기 대전','같은 판을 누가 먼저 다 여나 (1~10명)','mine'],
+  ['🔢','빙고','돌아가며 숫자 부르고 3줄 먼저 완성 (2~10명)','bingo'],
+  ['💬','끝말잇기','제한시간 안에 단어 잇기, 두음법칙 OK (2~10명)','word'],
+  ['⚫','오목','흑백 번갈아 5개 먼저 이으면 승리 (2명)','omok'],
+  ['🕴️','마피아','마피아·경찰·의사·시민, 토론과 투표로 범인 찾기 (6~10명)','mafia'],
+  ['🤥','라이어 게임','한 명만 제시어를 몰라요, 힌트로 라이어 찾기 (3~10명)','liar'],
+  ['🛎️','과일 종치기','같은 과일이 5개면 움직이는 종을 먼저 클릭 (2~6명)','fruit'],
+  ['🃏','원카드','무늬·숫자 맞춰 내고 먼저 다 털기, 공격 카드 있음 (2~6명)','onecard']
 ];
 function homeHTML(){
   const nm=esc(myName||ls('xlsmini-name')||'');
@@ -1845,9 +1851,9 @@ function homeHTML(){
   '<tr><td>방 코드</td><td><input id="codeIn" class="xi short" maxlength="8" value="'+rc+'" placeholder="예: K7M2Q" autocomplete="off"></td><td><button class="xb" data-a="join">참가</button></td></tr>'+
   '</table>'+badgeHTML()+'</div><div class="sec"><div class="ttl">비고</div><table class="xt"><tr><th>No</th><th>안내</th></tr>'+
   '<tr><td>1</td><td>최대 10명, 2명부터 바로 할 수 있어요</td></tr>'+
-  '<tr><td style="vertical-align:top;padding-top:3px">2</td><td class="glist">'+HOME_GAMES.map(x=>'<div><b>'+x[0]+' '+x[1]+'</b> <span>'+x[2]+'</span></div>').join('')+'</td></tr>'+
+  '<tr><td style="vertical-align:top;padding-top:3px">2</td><td class="glist">'+HOME_GAMES.map(x=>'<div><b>'+x[0]+' '+x[1]+'</b> <span>'+x[2]+'</span> <a class="glink" href="game-'+x[3]+'.html" target="_blank">공략</a></div>').join('')+'</td></tr>'+
   '<tr><td>3</td><td>방장이 창을 닫으면 회의실이 사라져요</td></tr>'+
-  '<tr><td>4</td><td><a href="guide.html" target="_blank">게임 안내</a> · <a href="privacy.html" target="_blank">개인정보처리방침</a></td></tr></table>'+
+  '<tr><td>4</td><td><a href="games.html" target="_blank">게임 공략</a> · <a href="guide.html" target="_blank">이용 안내</a> · <a href="updates.html" target="_blank">업데이트 소식</a> · <a href="about.html" target="_blank">사이트 소개</a> · <a href="contact.html" target="_blank">문의</a> · <a href="privacy.html" target="_blank">개인정보처리방침</a></td></tr></table>'+
   '<div class="esccard"><div class="esctop"><span class="key">ESC</span><b>비상 탈출 버튼</b></div>'+
   '<div>누가 다가오면 <b>ESC 한 번!</b> 게임 화면이 순식간에 <b>4분기 매출 집계표</b>로 바뀌어요.<br>한 번 더 누르면 하던 게임으로 그대로 돌아와요. 게임은 계속 진행 중!</div>'+
   '<button class="xb" data-a="tryesc">👀 지금 눌러보기</button></div>'+

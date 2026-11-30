@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지뢰찾기 대전 규칙과 공략 - 엑셀 미니게임</title>
+<meta name="description" content="모두가 같은 판으로 동시에 시작해 누가 먼저 지뢰를 피해 모든 칸을 여는지 겨루는 온라인 지뢰찾기 대전의 규칙, 숫자 읽는 법, 실전 공략.">
+<link rel="canonical" href="https://yunikism.kr/game-mine.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="엑셀 미니게임">
+<meta property="og:title" content="지뢰찾기 대전 규칙과 공략 - 엑셀 미니게임">
+<meta property="og:description" content="모두가 같은 판으로 동시에 시작해 누가 먼저 지뢰를 피해 모든 칸을 여는지 겨루는 온라인 지뢰찾기 대전의 규칙, 숫자 읽는 법, 실전 공략.">
+<meta property="og:image" content="https://yunikism.kr/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23217346'/%3E%3Cpath d='M9 8l14 16M23 8L9 24' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6056528810711682" crossorigin="anonymous"></script>
+<style>
+:root{--g:#217346;--ink:#222;--sub:#595959;--line:#d9d9d9;--soft:#f3f7f4;--navy:#1f3864}
+*{box-sizing:border-box}
+body{margin:0;font-family:'맑은 고딕','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:var(--ink);background:#eef1ef;line-height:1.8;font-size:16px}
+header{background:var(--g);color:#fff}
+.hw{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.logo{color:#fff;text-decoration:none;font-weight:800;font-size:18px;margin-right:auto}
+header nav a{color:#e6f2ea;text-decoration:none;font-size:14px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+header nav a:hover,header nav a.on{background:rgba(255,255,255,.18);color:#fff}
+main{max-width:860px;margin:0 auto;background:#fff;padding:20px 22px 36px;min-height:70vh}
+.crumb{font-size:13px;color:var(--sub)}
+.crumb a{color:var(--sub)}
+h1{font-size:28px;color:var(--navy);margin:6px 0 10px;line-height:1.35}
+h2{font-size:20px;color:var(--navy);border-bottom:2px solid #8ea9db;padding-bottom:4px;margin-top:34px}
+h3{font-size:17px;margin:20px 0 4px}
+.lead{font-size:17px;color:#333}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.meta span{background:var(--soft);border:1px solid #cfe3d6;border-radius:999px;padding:2px 12px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#4472c4;color:#fff;font-weight:600}
+td:first-child,th:first-child{white-space:nowrap}
+tr:nth-child(even) td{background:#f5f8fd}
+.tip{background:#fff8e1;border-left:4px solid #ffc000;padding:10px 14px;margin:12px 0}
+.cta{margin:30px 0 8px}
+.cta a{display:inline-block;background:var(--g);color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:12px 0}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-decoration:none;color:var(--ink);display:block;background:#fff}
+.card:hover{border-color:var(--g);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card b{font-size:17px;color:var(--navy)}
+.card small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.faq dt{font-weight:700;margin-top:14px}
+.faq dd{margin:2px 0 0 0;color:#333}
+.log li{margin-bottom:6px}
+footer{max-width:860px;margin:0 auto;padding:16px;font-size:13px;color:var(--sub);text-align:center}
+footer a{color:var(--sub)}
+@media (max-width:600px){main{padding:16px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="hw"><a class="logo" href="./">📗 엑셀 미니게임</a><nav><a href="./">🎮 게임하기</a><a href="games.html" class="on">📘 게임 공략</a><a href="guide.html">❓ 이용 안내</a><a href="updates.html">📰 업데이트</a><a href="about.html">ℹ️ 소개</a><a href="contact.html">✉️ 문의</a></nav></div></header>
+<main>
+<div class="crumb"><a href="./">홈</a> › <a href="games.html">게임 공략</a> › 지뢰찾기 대전</div>
+<h1>💣 지뢰찾기 대전 규칙과 공략</h1><div class="meta"><span>👥 1~10명</span><span>⏱️ 한 판 3~5분</span></div>
+<p class="lead">지뢰찾기 대전은 윈도우의 고전 게임 지뢰찾기를 여러 명이 동시에 즐기도록 바꾼 경쟁 모드예요. 참가자 모두에게 <b>지뢰 위치가 똑같은 판</b>이 주어지기 때문에, 운보다 숫자를 읽는 실력과 속도가 승부를 가릅니다.</p>
+<h2>기본 규칙</h2>
+<table>
+<tr><th>항목</th><th>내용</th></tr>
+<tr><td>판 크기</td><td>가로 16칸 × 세로 12칸, 지뢰 28개</td></tr>
+<tr><td>시작</td><td>3초 카운트다운 뒤 모두 동시에 시작. 첫 시작 위치 주변은 자동으로 열려 있어요.</td></tr>
+<tr><td>승리 조건</td><td>지뢰가 아닌 칸을 <b>가장 먼저 모두 연 사람</b>이 1등</td></tr>
+<tr><td>지뢰를 밟으면</td><td>탈락하지 않고 <b>5초 동안 정지</b>돼요. 기록에 지뢰 횟수가 남아요.</td></tr>
+<tr><td>포기</td><td>포기하면 그 시점의 진행률로 순위가 정해져요.</td></tr>
+</table>
+<h2>조작 방법</h2>
+<ul>
+<li><b>왼쪽 클릭</b>: 칸 열기</li>
+<li><b>오른쪽 클릭</b> 또는 <b>깃발 모드</b>: 지뢰라고 생각되는 칸에 깃발 꽂기(노트북 터치패드나 휴대폰에서는 깃발 모드가 편해요)</li>
+<li><b>숫자 칸 클릭</b>: 주변 깃발 수가 숫자와 같으면 나머지 주변 칸을 한 번에 열기</li>
+</ul>
+<h2>숫자 읽는 법</h2>
+<p>열린 칸의 숫자는 <b>그 칸을 둘러싼 8칸 안에 있는 지뢰의 개수</b>예요. 숫자가 없는 빈칸은 주변에 지뢰가 하나도 없다는 뜻이라 자동으로 넓게 열립니다.</p>
+<h3>꼭 알아둘 기본 패턴</h3>
+<ul>
+<li><b>1-1 패턴</b>: 벽을 따라 1, 1이 나란히 있으면, 첫 번째 1의 바깥쪽 칸이 안전한 경우가 많아요.</li>
+<li><b>1-2-1 패턴</b>: 벽을 따라 1, 2, 1이 이어지면 양쪽 1의 맞은편 칸이 지뢰이고, 가운데 2의 맞은편은 안전해요.</li>
+<li><b>1-2-2-1 패턴</b>: 가운데 두 개의 2 맞은편이 지뢰이고, 양 끝 1의 맞은편은 안전해요.</li>
+<li><b>숫자 = 남은 칸 수</b>: 숫자와 주변에 닫힌 칸 수가 같으면 그 칸들은 전부 지뢰예요.</li>
+</ul>
+<h2>대전에서 이기는 공략</h2>
+<div class="tip">💡 대전에서는 "깃발을 정확히 꽂는 것"보다 "안전한 칸을 빨리 여는 것"이 중요해요. 확실한 지뢰에만 깃발을 꽂고, 숫자 칸 클릭으로 한꺼번에 여는 습관을 들이면 속도가 크게 올라갑니다.</div>
+<ol>
+<li><b>찍기는 최후의 수단</b>: 지뢰를 밟으면 5초가 날아가요. 확률이 반반인 칸을 찍기 전에, 판의 다른 쪽에 확실한 칸이 남아 있는지 먼저 살펴보세요.</li>
+<li><b>넓게 열린 곳의 가장자리부터</b>: 빈칸이 넓게 열린 영역의 경계에는 확정할 수 있는 숫자가 많아요.</li>
+<li><b>진척도 표 활용</b>: 오른쪽 진척도 표에서 다른 사람의 진행률을 볼 수 있어요. 앞서고 있으면 안전하게, 뒤처지면 과감하게 운영하세요.</li>
+<li><b>모서리 칸은 마지막에</b>: 모서리는 주변 정보가 적어 찍기가 되기 쉬워요. 판을 거의 다 연 뒤에 남은 지뢰 수로 계산하면 확정되는 경우가 많아요.</li>
+</ol>
+<h2>자주 묻는 질문</h2>
+<dl class="faq">
+<dt>혼자서도 할 수 있나요?</dt><dd>네. 지뢰찾기 대전은 1명부터 시작할 수 있어서 혼자 기록 연습용으로도 좋아요.</dd>
+<dt>모두 같은 판인가요?</dt><dd>네. 같은 판이라 실력 차이가 그대로 드러나고, 끝난 뒤 "그 칸 어떻게 알았어?" 같은 대화가 생겨서 더 재미있어요.</dd>
+<dt>순위는 어떻게 정하나요?</dt><dd>먼저 다 연 사람이 앞 순위이고, 끝내지 못한 사람은 진행률 순으로 정해져요.</dd>
+</dl>
+<div class="cta"><a href="./">▶ 지금 바로 플레이하기</a></div><h2>다른 게임 공략</h2><div class="cards"><a class="card" href="game-bingo.html"><b>🔢 빙고</b><small>2~10명 · 한 판 5~10분</small></a><a class="card" href="game-word.html"><b>💬 끝말잇기</b><small>2~10명 · 한 판 5~10분</small></a><a class="card" href="game-omok.html"><b>⚫ 오목</b><small>2명 · 한 판 5~15분</small></a><a class="card" href="game-mafia.html"><b>🕴️ 마피아</b><small>6~10명 · 한 판 15~30분</small></a><a class="card" href="game-liar.html"><b>🤥 라이어 게임</b><small>3~10명 · 한 판 5~10분</small></a><a class="card" href="game-fruit.html"><b>🛎️ 과일 종치기</b><small>2~6명 · 한 판 5분</small></a><a class="card" href="game-onecard.html"><b>🃏 원카드</b><small>2~6명 · 한 판 5~15분</small></a></div>
+</main>
+<footer>© 2026 엑셀 미니게임 (yunikism.kr) · 문의 <a href="mailto:yunikhaha@naver.com">yunikhaha@naver.com</a><br>
+<a href="games.html">게임 공략</a> · <a href="guide.html">이용 안내</a> · <a href="updates.html">업데이트 소식</a> · <a href="about.html">사이트 소개</a> · <a href="contact.html">문의</a> · <a href="privacy.html">개인정보처리방침</a></footer>
+</body>
+</html>
