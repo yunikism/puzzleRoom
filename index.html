@@ -1848,6 +1848,7 @@ const TB_COL=['#ffffff','#ddebf7','#fff2cc','#e4dfec','#e2efda','#fce4d6','#d9e1
 const TB_DARK=['#222222','#1f4e78','#7f6000','#5b3c88','#375623','#843c0c','#203764','#9c5700','#7f7f7f'];
 function tbNum(x,y,v){if(v===8)return '0';let h=Math.imul(x+1,73856093)^Math.imul(y+7,19349663)^Math.imul(v,83492791);h=(h>>>0)%9900+100;return h.toLocaleString('en-US');}
 const TB_ATK=[0,0,1,2,4]; // 지운 줄 수 → 보내는 방해줄
+const TB_COMBO=[0,0,1,1,1,2,2,3,3,4,4,4,5]; // 연속으로 지운 횟수별 추가 공격 (첫 번째=0, 두 번째 연속=0, 세 번째 연속부터 +1…)
 function tbRng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function tbCells(t,r){
   let c=TB_BASE[t].map(p=>p.slice());if(t===2)return c;
@@ -1878,14 +1879,14 @@ const TETRIS={
     else if(a.type==='tlock'){
       g.boards[pid]=String(a.b||'').slice(0,200);
       const st=g.stats[pid];st.lines+=Math.max(0,Math.min(4,a.c|0));
-      const atk=Math.max(0,Math.min(8,a.atk|0));
+      const atk=Math.max(0,Math.min(12,a.atk|0)),tag=(a.cb>=2?' · '+(a.cb|0)+'연속':'')+(a.bb?' · 백투백':'');
       if(atk>0){
         const opp=g.order.filter(id=>id!==pid&&g.alive[id]);
         if(opp.length){
           const t=pick(opp);g.incId++;
           g.inc[t].push({id:g.incId,n:atk,hole:Math.floor(Math.random()*TB_W),from:pid});
           if(g.inc[t].length>40)g.inc[t].shift();
-          st.sent+=atk;g.log.push('💥 '+this.nm(pid)+' → '+this.nm(t)+' 방해줄 '+atk+'줄');
+          st.sent+=atk;g.log.push('💥 '+this.nm(pid)+' → '+this.nm(t)+' 방해줄 '+atk+'줄'+tag);
           if(g.log.length>30)g.log.shift();
         }
       }
@@ -1921,7 +1922,7 @@ const TETRIS={
          '<div class="k">대기 목록</div><canvas id="tbNext" width="84" height="200"></canvas>'+
          '<div class="tb-stat">지운 줄 <b id="tbLines">0</b><br>보낸 공격 <b id="tbSent">0</b><br>레벨 <b id="tbLvl">1</b><br>받을 방해줄 <b id="tbPend" class="bad">0</b></div></div>'+
          '<canvas id="tbMe" class="tb-me" width="272" height="518"></canvas></div>'+
-         '<div class="hint">← → 이동 · ↑ 또는 X 회전 · Z 반대로 회전 · ↓ 빨리 내리기 · 스페이스바 바로 떨어뜨리기 · C 보관<br>2줄 이상 한 번에 지우면 상대에게 방해줄을 보내요 (2줄→1, 3줄→2, 4줄→4). 받을 방해줄은 줄을 지우면 상쇄돼요.</div>';
+         '<div class="hint">← → 이동 · ↑ 또는 X 회전 · Z 반대로 회전 · ↓ 빨리 내리기 · 스페이스바 바로 떨어뜨리기 · C 보관<br>2줄 이상 한 번에 지우면 방해줄 공격 (2줄→1, 3줄→2, 4줄→4). 블록마다 <b>연속으로 지우면 콤보</b> 추가 공격, <b>4줄 지우기를 연달아</b> 하면 백투백 +1. 받을 방해줄은 줄을 지우면 상쇄돼요.</div>';
     }else h+='<div class="mf-ann">👀 관전 중이에요. (블록 쌓기 대전은 최대 4명)</div>';
     h+='</div><div class="sec"><div class="ttl">경쟁 현황</div><div class="tb-opps">';
     others.forEach(id=>{
@@ -1940,7 +1941,7 @@ function tbEnsure(){
   const g=S.g;if(LT.key===g.key)return;
   const raf=LT.raf;Object.keys(LT).forEach(k=>delete LT[k]);LT.raf=raf;
   Object.assign(LT,{key:g.key,board:Array.from({length:TB_H},()=>Array(TB_W).fill(0)),rng:tbRng(g.seed),bag:[],queue:[],hold:0,canHold:true,
-    cur:null,dead:false,lines:0,sent:0,pending:[],lastInc:0,lastDrop:0,lastSnap:0,dirty:true,started:false,frozenAt:0});
+    cur:null,dead:false,lines:0,sent:0,combo:-1,b2b:false,flash:null,pending:[],lastInc:0,lastDrop:0,lastSnap:0,dirty:true,started:false,frozenAt:0});
   if(!LT.raf)LT.raf=requestAnimationFrame(tbLoop);
 }
 function tbFromBag(){if(!LT.bag.length){LT.bag=[1,2,3,4,5,6,7];for(let i=6;i>0;i--){const j=Math.floor(LT.rng()*(i+1));[LT.bag[i],LT.bag[j]]=[LT.bag[j],LT.bag[i]];}}return LT.bag.pop();}
@@ -1973,7 +1974,14 @@ function tbLock(){
   let cleared=0;
   for(let y=TB_H-1;y>=0;y--){if(LT.board[y].every(v=>v)){LT.board.splice(y,1);LT.board.unshift(Array(TB_W).fill(0));cleared++;y++;}}
   LT.lines+=cleared;
-  let atk=TB_ATK[cleared]||0;
+  let atk=TB_ATK[cleared]||0,cb=0,bb=0;
+  if(cleared){
+    LT.combo++;cb=TB_COMBO[Math.min(LT.combo,TB_COMBO.length-1)];      // 콤보: 블록을 놓을 때마다 연달아 지우기
+    if(cleared===4){if(LT.b2b)bb=1;LT.b2b=true;}else LT.b2b=false;    // 백투백: 4줄 지우기를 연달아(중간에 1~3줄 지우기 없이)
+    atk+=cb+bb;
+    const msg=[];if(LT.combo>=1)msg.push('🔗 '+(LT.combo+1)+'연속'+(cb?' +'+cb:''));if(bb)msg.push('⚡ 백투백 +1');
+    if(msg.length)LT.flash={t:msg.join(' · '),until:performance.now()+1600};
+  }else LT.combo=-1;
   // 받을 방해줄과 상쇄
   while(atk>0&&LT.pending.length){const p=LT.pending[0],m=Math.min(atk,p.n);p.n-=m;atk-=m;if(!p.n)LT.pending.shift();}
   // 줄을 못 지웠으면 쌓인 방해줄이 밀려 올라와요
@@ -1982,7 +1990,7 @@ function tbLock(){
     LT.pending=[];
   }
   LT.sent+=atk;LT.canHold=true;
-  act({type:'tlock',c:cleared,atk,b:tbBoardStr(false)});
+  act({type:'tlock',c:cleared,atk,cb:LT.combo>=1?LT.combo+1:0,bb,b:tbBoardStr(false)});
   if(top){tbDie();return;}
   tbSpawn();
 }
@@ -2093,6 +2101,7 @@ function tbLoop(){
       if(S.phase!=='game')t='경기 종료';
       else if(LT.dead){t='💀 적재 초과로 탈락! 다른 사람 경기를 지켜보는 중';cls+=' bad';}
       else if(!LT.started)t='시작까지 '+Math.max(1,Math.ceil((g.t0-nowH())/1000))+'초…';
+      else if(LT.flash&&performance.now()<LT.flash.until){t=LT.flash.t;cls+=' ok';}
       else{const p=LT.pending.reduce((a,b)=>a+b.n,0);t=p?'⚠️ 방해줄 '+p+'줄이 올라오려고 해요! 줄을 지워서 막으세요':'적재 중 · 레벨 '+(LT.lvl||1);cls+=p?' bad':'';}
       st.textContent=t;st.className=cls;}
     const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
