@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>통합 문서1 - Excel</title>
-<meta name="description" content="회사에서 몰래 즐기는 엑셀 화면 멀티플레이 미니게임. 지뢰찾기 대전·빙고·끝말잇기·오목·마피아·라이어 게임·과일 종치기·원카드, 최대 10명. ESC 한 번이면 업무 화면으로!">
+<meta name="description" content="회사에서 몰래 즐기는 엑셀 화면 멀티플레이 미니게임. 지뢰찾기 대전·빙고·끝말잇기·오목·마피아·라이어 게임·과일 종치기·원카드·블록 쌓기 대전, 최대 10명. ESC 한 번이면 업무 화면으로!">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="엑셀 미니게임">
 <meta property="og:title" content="엑셀 미니게임 - 일하는 척하면서 같이 놀기">
-<meta property="og:description" content="지뢰찾기·빙고·끝말잇기·오목·마피아·라이어·과일 종치기·원카드 | 최대 10명 | ESC 누르면 바로 업무 화면">
+<meta property="og:description" content="지뢰찾기·빙고·끝말잇기·오목·마피아·라이어·과일 종치기·원카드·블록 쌓기 | 최대 10명 | ESC 누르면 바로 업무 화면">
 <meta property="og:image" content="https://yunikism.kr/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -207,6 +207,17 @@ body.nomemo #side{display:none}
 .xb.oc-one{background:#c00000;color:#fff;border-color:#900;font-weight:700;height:30px;animation:shareGlow 1s infinite}
 .oc-sbtn{font-size:18px;height:30px;min-width:40px}.oc-sbtn.red{color:#c00000}
 .oc-back{color:#4472c4;letter-spacing:-2px;font-size:11px}
+/* tetris-like */
+.tb-wrap{display:flex;gap:12px;align-items:flex-start;background:#fff;padding:4px 0}
+.tb-side{width:96px;font-size:12px}
+.tb-side .k{color:#595959;margin-top:4px}
+.tb-side canvas{border:1px solid #d4d4d4;background:#fff;display:block}
+.tb-stat{line-height:1.9;margin-top:8px}
+.tb-me{border:2px solid #217346;background:#fff;display:block}
+.tb-opps{display:flex;gap:10px;flex-wrap:wrap;background:#fff;padding:4px 0;max-width:420px}
+.tb-opp{border:2px solid #d4d4d4;padding:6px;width:128px;background:#fff}
+.tb-opp canvas{display:block;border:1px solid #d4d4d4}
+.tb-opp.out{opacity:.5}
 /* omok */
 .om{border-collapse:collapse;background:#fff;user-select:none}
 .om td{width:26px;min-width:26px;height:26px;border:1px solid #d4d4d4;padding:0;text-align:center}
@@ -1828,7 +1839,239 @@ function ocPlayClick(c){
 }
 function ocGo(suit){const cs=LOC.sel.slice();LOC.sel=[];if(cs.length)act({type:'ocplay',cs,s:suit});}
 
-const GAMES={mine:MINE,bingo:BINGO,word:WORD,omok:OMOK,mafia:MAFIA,liar:LIAR,fruit:FRUIT,onecard:ONECARD};
+/* ===================== 게임 9: 블록 쌓기 대전 (1~4명) ===================== */
+const TB_W=10,TB_H=20;
+// 1:I 2:O 3:T 4:S 5:Z 6:J 7:L 8:방해줄
+const TB_BASE={1:[[0,1],[1,1],[2,1],[3,1]],2:[[1,0],[2,0],[1,1],[2,1]],3:[[1,0],[0,1],[1,1],[2,1]],4:[[1,0],[2,0],[0,1],[1,1]],5:[[0,0],[1,0],[1,1],[2,1]],6:[[0,0],[0,1],[1,1],[2,1]],7:[[2,0],[0,1],[1,1],[2,1]]};
+const TB_COL=['#ffffff','#5b9bd5','#ffc000','#7030a0','#70ad47','#c00000','#2f5597','#ed7d31','#a6a6a6'];
+const TB_DARK=['#ffffff','#2e75b6','#bf9000','#4b2170','#4e7a31','#800000','#1f3864','#b4561d','#7f7f7f'];
+const TB_ATK=[0,0,1,2,4]; // 지운 줄 수 → 보내는 방해줄
+function tbRng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function tbCells(t,r){
+  let c=TB_BASE[t].map(p=>p.slice());if(t===2)return c;
+  const n=t===1?4:3;
+  for(let k=0;k<((r%4)+4)%4;k++)c=c.map(([x,y])=>[n-1-y,x]);
+  return c;
+}
+const LT={key:''}; // 내 화면에서 돌아가는 판
+
+const TETRIS={
+  name:'블록 쌓기 대전',sheet:'물류적재',min:1,max:4,
+  desc:'떨어지는 블록으로 줄을 채워 지우면 상대에게 방해줄 공격! 끝까지 살아남으면 승리 (5명 이상이면 4명만 참가)',
+  start(){
+    const ids=S.players.map(p=>p.id).slice(0,4);
+    const g={order:ids,names:{},alive:{},boards:{},stats:{},inc:{},deadOrder:[],seed:Math.floor(Math.random()*1e9),
+             t0:Date.now()+3500,incId:0,log:[],key:Date.now()+'-'+Math.random()};
+    ids.forEach(id=>{g.names[id]=pname(id);g.alive[id]=true;g.boards[id]='';g.stats[id]={lines:0,sent:0};g.inc[id]=[];});
+    S.g=g;
+  },
+  nm(id){return (S.g&&S.g.names[id])||pname(id);},
+  soon(){ // 보드 화면은 자주 바뀌니 0.15초에 한 번만 모아서 보내요
+    if(this._t)return;
+    this._t=setTimeout(()=>{this._t=null;if(S&&S.phase==='game'&&S.game==='tetris')broadcast();},150);
+  },
+  action(pid,a){
+    const g=S.g;if(!g.order.includes(pid)||!g.alive[pid])return;
+    if(a.type==='tsnap'){g.boards[pid]=String(a.b||'').slice(0,200);this.soon();}
+    else if(a.type==='tlock'){
+      g.boards[pid]=String(a.b||'').slice(0,200);
+      const st=g.stats[pid];st.lines+=Math.max(0,Math.min(4,a.c|0));
+      const atk=Math.max(0,Math.min(8,a.atk|0));
+      if(atk>0){
+        const opp=g.order.filter(id=>id!==pid&&g.alive[id]);
+        if(opp.length){
+          const t=pick(opp);g.incId++;
+          g.inc[t].push({id:g.incId,n:atk,hole:Math.floor(Math.random()*TB_W),from:pid});
+          if(g.inc[t].length>40)g.inc[t].shift();
+          st.sent+=atk;g.log.push('💥 '+this.nm(pid)+' → '+this.nm(t)+' 방해줄 '+atk+'줄');
+          if(g.log.length>30)g.log.shift();
+        }
+      }
+      this.soon();
+    }
+    else if(a.type==='tdead'){if(a.b)g.boards[pid]=String(a.b).slice(0,200);this.kill(pid);}
+  },
+  kill(pid){
+    const g=S.g;if(!g.alive[pid])return;
+    g.alive[pid]=false;g.deadOrder.push(pid);g.log.push('📦 '+this.nm(pid)+' 님 적재 초과로 탈락!');
+    if(!this.endCheck())broadcast();
+  },
+  endCheck(){
+    const g=S.g,al=g.order.filter(id=>g.alive[id]),solo=g.order.length===1;
+    if(solo?al.length>0:al.length>1)return false;
+    const rank=al.concat(g.deadOrder.slice().reverse()).filter(id=>P(id));
+    const winners=solo?rank.slice(0,1):al.filter(id=>P(id));
+    finishGame(rank,id=>(g.alive[id]?'🏆 생존 · ':'')+'지운 줄 '+g.stats[id].lines+' · 공격 '+g.stats[id].sent+'줄',winners);
+    return true;
+  },
+  leave(pid){if(S.g.order.includes(pid))this.kill(pid);},
+  resultTitle(){const g=S.g;return g&&g.order.length===1?'🎯 연습 기록: 지운 줄 '+g.stats[g.order[0]].lines+'줄':'';},
+  myTurn(){return !!(S&&S.phase==='game'&&S.g&&S.g.alive[myId]);},
+  formula(){return '=SUM(물류적재!A1:J20)';},
+  render(){
+    const g=S.g,me=g.order.includes(myId),play=S.phase==='game';
+    tbEnsure();
+    const nm=id=>esc(g.names[id]||'?');
+    const others=me?g.order.filter(id=>id!==myId):g.order;
+    let h='<div class="row"><div class="sec"><div class="ttl">물류 적재 현황</div><div class="bar"><span id="tbStatus" class="stat"></span></div>';
+    if(me){
+      h+='<div class="tb-wrap"><div class="tb-side"><div class="k">보관 (C)</div><canvas id="tbHold" width="84" height="58"></canvas>'+
+         '<div class="k">다음 블록</div><canvas id="tbNext" width="84" height="200"></canvas>'+
+         '<div class="tb-stat">지운 줄 <b id="tbLines">0</b><br>보낸 공격 <b id="tbSent">0</b><br>레벨 <b id="tbLvl">1</b><br>받을 방해줄 <b id="tbPend" class="bad">0</b></div></div>'+
+         '<canvas id="tbMe" class="tb-me" width="250" height="500"></canvas></div>'+
+         '<div class="hint">← → 이동 · ↑ 또는 X 회전 · Z 반대로 회전 · ↓ 빨리 내리기 · 스페이스바 바로 떨어뜨리기 · C 보관<br>2줄 이상 한 번에 지우면 상대에게 방해줄을 보내요 (2줄→1, 3줄→2, 4줄→4). 받을 방해줄은 줄을 지우면 상쇄돼요.</div>';
+    }else h+='<div class="mf-ann">👀 관전 중이에요. (블록 쌓기 대전은 최대 4명)</div>';
+    h+='</div><div class="sec"><div class="ttl">경쟁 현황</div><div class="tb-opps">';
+    others.forEach(id=>{
+      const i=g.order.indexOf(id);
+      h+='<div class="tb-opp'+(g.alive[id]?'':' out')+'"><div class="fr-name"><span class="dot" style="background:'+pcol(id)+'"></span>'+nm(id)+'</div>'+
+         '<canvas id="tbOpp'+i+'" width="110" height="220"></canvas><div class="fr-cnt">'+(g.alive[id]?(play?'🟢 적재 중':'🏆 생존'):'💀 탈락')+' · 줄 '+g.stats[id].lines+' · 공격 '+g.stats[id].sent+'</div></div>';
+    });
+    if(!others.length)h+='<div class="hint">혼자 연습 중이에요. 친구가 들어오면 같이 대결할 수 있어요!</div>';
+    h+='</div><div class="sub">📰 기록</div><table class="xt log">'+([...g.log].reverse().slice(0,6).map(t=>'<tr><td>'+esc(t)+'</td></tr>').join('')||'<tr><td>아직 기록이 없어요</td></tr>')+'</table></div></div>';
+    return h;
+  }
+};
+
+/* ---- 내 판 (각자 브라우저에서 실행) ---- */
+function tbEnsure(){
+  const g=S.g;if(LT.key===g.key)return;
+  const raf=LT.raf;Object.keys(LT).forEach(k=>delete LT[k]);LT.raf=raf;
+  Object.assign(LT,{key:g.key,board:Array.from({length:TB_H},()=>Array(TB_W).fill(0)),rng:tbRng(g.seed),bag:[],queue:[],hold:0,canHold:true,
+    cur:null,dead:false,lines:0,sent:0,pending:[],lastInc:0,lastDrop:0,lastSnap:0,dirty:true,started:false,frozenAt:0});
+  if(!LT.raf)LT.raf=requestAnimationFrame(tbLoop);
+}
+function tbFromBag(){if(!LT.bag.length){LT.bag=[1,2,3,4,5,6,7];for(let i=6;i>0;i--){const j=Math.floor(LT.rng()*(i+1));[LT.bag[i],LT.bag[j]]=[LT.bag[j],LT.bag[i]];}}return LT.bag.pop();}
+function tbFill(){while(LT.queue.length<5)LT.queue.push(tbFromBag());}
+function tbHit(t,r,x,y){
+  for(const [cx,cy] of tbCells(t,r)){const nx=x+cx,ny=y+cy;if(nx<0||nx>=TB_W||ny>=TB_H)return true;if(ny>=0&&LT.board[ny][nx])return true;}
+  return false;
+}
+function tbSpawn(t){
+  tbFill();if(!t)t=LT.queue.shift();tbFill();
+  LT.cur={t,r:0,x:3,y:t===1?-1:0};LT.canHold=LT.canHold;
+  if(tbHit(LT.cur.t,0,LT.cur.x,LT.cur.y))tbDie();
+  LT.dirty=true;
+}
+function tbBoardStr(withCur){
+  const b=LT.board.map(r=>r.slice());
+  if(withCur&&LT.cur&&!LT.dead)for(const [cx,cy] of tbCells(LT.cur.t,LT.cur.r)){const x=LT.cur.x+cx,y=LT.cur.y+cy;if(y>=0&&y<TB_H&&x>=0&&x<TB_W)b[y][x]=LT.cur.t;}
+  return b.map(r=>r.join('')).join('');
+}
+function tbDie(){
+  if(LT.dead)return;LT.dead=true;LT.cur=null;
+  act({type:'tdead',b:tbBoardStr(false)});
+}
+function tbLock(){
+  const c=LT.cur;let top=false;
+  for(const [cx,cy] of tbCells(c.t,c.r)){const x=c.x+cx,y=c.y+cy;if(y<0){top=true;continue;}LT.board[y][x]=c.t;}
+  LT.cur=null;
+  if(top){tbDie();return;}
+  // 줄 지우기
+  let cleared=0;
+  for(let y=TB_H-1;y>=0;y--){if(LT.board[y].every(v=>v)){LT.board.splice(y,1);LT.board.unshift(Array(TB_W).fill(0));cleared++;y++;}}
+  LT.lines+=cleared;
+  let atk=TB_ATK[cleared]||0;
+  // 받을 방해줄과 상쇄
+  while(atk>0&&LT.pending.length){const p=LT.pending[0],m=Math.min(atk,p.n);p.n-=m;atk-=m;if(!p.n)LT.pending.shift();}
+  // 줄을 못 지웠으면 쌓인 방해줄이 밀려 올라와요
+  if(!cleared&&LT.pending.length){
+    for(const p of LT.pending){for(let k=0;k<p.n;k++){const row=LT.board.shift();if(row.some(v=>v))top=true;const g=Array(TB_W).fill(8);g[p.hole]=0;LT.board.push(g);}}
+    LT.pending=[];
+  }
+  LT.sent+=atk;LT.canHold=true;
+  act({type:'tlock',c:cleared,atk,b:tbBoardStr(false)});
+  if(top){tbDie();return;}
+  tbSpawn();
+}
+function tbMove(dx,dy){
+  const c=LT.cur;if(!c)return false;
+  if(tbHit(c.t,c.r,c.x+dx,c.y+dy))return false;
+  c.x+=dx;c.y+=dy;LT.dirty=true;return true;
+}
+function tbRotate(dir){
+  const c=LT.cur;if(!c||c.t===2)return;
+  const nr=(c.r+dir+4)%4;
+  for(const [kx,ky] of [[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1]]){if(!tbHit(c.t,nr,c.x+kx,c.y+ky)){c.r=nr;c.x+=kx;c.y+=ky;LT.dirty=true;return;}}
+}
+function tbHardDrop(){if(!LT.cur)return;while(tbMove(0,1));tbLock();LT.lastDrop=performance.now();}
+function tbHold(){
+  if(!LT.cur||!LT.canHold)return;
+  const t=LT.cur.t;LT.canHold=false;
+  if(LT.hold){const h=LT.hold;LT.hold=t;tbSpawn(h);}else{LT.hold=t;tbSpawn();}
+  LT.canHold=false;
+}
+function tbPlaying(){return S&&S.phase==='game'&&S.game==='tetris'&&S.g&&LT.key===S.g.key&&S.g.order.includes(myId)&&LT.started&&!LT.dead;}
+function tbKey(e){
+  if(!tbPlaying())return false;
+  const k=e.key;
+  if(k==='ArrowLeft')tbMove(-1,0);
+  else if(k==='ArrowRight')tbMove(1,0);
+  else if(k==='ArrowDown'){if(!tbMove(0,1))tbLock();LT.lastDrop=performance.now();}
+  else if(k==='ArrowUp'||k==='x'||k==='X')tbRotate(1);
+  else if(k==='z'||k==='Z')tbRotate(-1);
+  else if(k===' '||e.code==='Space'){if(!e.repeat)tbHardDrop();}
+  else if(k==='c'||k==='C'||k==='Shift')tbHold();
+  else return false;
+  return true;
+}
+function tbDraw(cv,get,cell,opt){
+  if(!cv)return;const ctx=cv.getContext('2d');const W=TB_W*cell,H=TB_H*cell;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#e2e2e2';ctx.lineWidth=1;ctx.beginPath();
+  for(let x=0;x<=TB_W;x++){ctx.moveTo(x*cell+.5,0);ctx.lineTo(x*cell+.5,H);}
+  for(let y=0;y<=TB_H;y++){ctx.moveTo(0,y*cell+.5);ctx.lineTo(W,y*cell+.5);}
+  ctx.stroke();
+  for(let y=0;y<TB_H;y++)for(let x=0;x<TB_W;x++){const v=get(x,y);if(v){ctx.fillStyle=TB_COL[v];ctx.fillRect(x*cell+1,y*cell+1,cell-1,cell-1);ctx.strokeStyle=TB_DARK[v];ctx.strokeRect(x*cell+1.5,y*cell+1.5,cell-2,cell-2);}}
+  if(opt&&opt.ghost){ctx.strokeStyle='#7f7f7f';ctx.setLineDash([3,2]);for(const [x,y] of opt.ghost)if(y>=0)ctx.strokeRect(x*cell+2.5,y*cell+2.5,cell-4,cell-4);ctx.setLineDash([]);}
+  if(opt&&opt.dim){ctx.fillStyle='rgba(255,255,255,.65)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#c00000';ctx.font='bold '+Math.round(cell*1.4)+'px sans-serif';ctx.textAlign='center';ctx.fillText(opt.dim,W/2,H/2);}
+}
+function tbDrawMini(cv,t,cell){
+  if(!cv)return;const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);if(!t)return;
+  const c=tbCells(t,0),minX=Math.min(...c.map(p=>p[0])),maxX=Math.max(...c.map(p=>p[0])),minY=Math.min(...c.map(p=>p[1])),maxY=Math.max(...c.map(p=>p[1]));
+  const ox=(cv.width-(maxX-minX+1)*cell)/2,oy=(Math.min(cv.height,58)-(maxY-minY+1)*cell)/2;
+  return [c,minX,minY,ox,oy];
+}
+function tbLoop(){
+  LT.raf=0;
+  if(!S||!S.g||S.game!=='tetris'||(S.phase!=='game'&&S.phase!=='result')){Object.keys(LT).forEach(k=>delete LT[k]);LT.key='';return;}
+  const g=S.g,now=performance.now(),me=g.order.includes(myId),boss=document.body.classList.contains('boss');
+  if(S.phase==='game'&&me&&!LT.dead){
+    if(!LT.started&&nowH()>=g.t0){LT.started=true;LT.startAt=now;LT.lastDrop=now;tbSpawn();}
+    // 새로 받은 방해줄
+    (g.inc[myId]||[]).forEach(p=>{if(p.id>LT.lastInc){LT.lastInc=p.id;LT.pending.push({n:p.n,hole:p.hole});}});
+    if(LT.started&&LT.cur){
+      if(boss){LT.lastDrop=now;} // 업무 화면일 땐 내 블록이 멈춰요
+      else{
+        const lvl=1+Math.floor((now-LT.startAt)/30000),iv=Math.max(90,800-(lvl-1)*75);LT.lvl=lvl;
+        if(now-LT.lastDrop>=iv){LT.lastDrop=now;if(!tbMove(0,1))tbLock();}
+      }
+    }
+    if(LT.dirty&&now-LT.lastSnap>250){LT.dirty=false;LT.lastSnap=now;act({type:'tsnap',b:tbBoardStr(true)});}
+  }
+  // 그리기
+  if(me&&LT.board){
+    let ghost=null;
+    if(LT.cur){let gy=LT.cur.y;while(!tbHit(LT.cur.t,LT.cur.r,LT.cur.x,gy+1))gy++;ghost=tbCells(LT.cur.t,LT.cur.r).map(([x,y])=>[LT.cur.x+x,gy+y]);}
+    const cm=LT.cur?new Map(tbCells(LT.cur.t,LT.cur.r).map(([x,y])=>[(LT.cur.y+y)*TB_W+LT.cur.x+x,LT.cur.t])):new Map();
+    tbDraw($('#tbMe'),(x,y)=>cm.get(y*TB_W+x)||LT.board[y][x],25,{ghost,dim:LT.dead?'탈락':(S.phase==='game'&&!LT.started?Math.max(1,Math.ceil((g.t0-nowH())/1000))+'':null)});
+    const hc=$('#tbHold');if(hc){const ctx=hc.getContext('2d');ctx.clearRect(0,0,hc.width,hc.height);const r=tbDrawMini(hc,LT.hold,14);if(r){const [c,mx,my,ox,oy]=r;ctx.globalAlpha=LT.canHold?1:.35;ctx.fillStyle=TB_COL[LT.hold];c.forEach(([x,y])=>ctx.fillRect(ox+(x-mx)*14,oy+(y-my)*14,13,13));ctx.globalAlpha=1;}}
+    const nc=$('#tbNext');if(nc){const ctx=nc.getContext('2d');ctx.clearRect(0,0,nc.width,nc.height);(LT.queue||[]).slice(0,4).forEach((t,i)=>{const c=tbCells(t,0),mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1])),w=Math.max(...c.map(p=>p[0]))-mx+1;const ox=(nc.width-w*13)/2,oy=8+i*48;ctx.fillStyle=TB_COL[t];c.forEach(([x,y])=>ctx.fillRect(ox+(x-mx)*13,oy+(y-my)*13,12,12));});}
+    const st=$('#tbStatus');
+    if(st){let t,cls='stat';
+      if(S.phase!=='game')t='경기 종료';
+      else if(LT.dead){t='💀 적재 초과로 탈락! 다른 사람 경기를 지켜보는 중';cls+=' bad';}
+      else if(!LT.started)t='시작까지 '+Math.max(1,Math.ceil((g.t0-nowH())/1000))+'초…';
+      else{const p=LT.pending.reduce((a,b)=>a+b.n,0);t=p?'⚠️ 방해줄 '+p+'줄이 올라오려고 해요! 줄을 지워서 막으세요':'적재 중 · 레벨 '+(LT.lvl||1);cls+=p?' bad':'';}
+      st.textContent=t;st.className=cls;}
+    const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
+    set('#tbLines',LT.lines||0);set('#tbSent',LT.sent||0);set('#tbLvl',LT.lvl||1);set('#tbPend',(LT.pending||[]).reduce((a,b)=>a+b.n,0));
+  }else{const st=$('#tbStatus');if(st)st.textContent=S.phase==='game'?'관전 중':'경기 종료';}
+  g.order.forEach((id,i)=>{if(id===myId&&me)return;const s=g.boards[id]||'';tbDraw($('#tbOpp'+i),(x,y)=>+(s[y*TB_W+x]||0),11,{dim:g.alive[id]?null:'탈락'});});
+  LT.raf=requestAnimationFrame(tbLoop);
+}
+
+const GAMES={mine:MINE,bingo:BINGO,word:WORD,omok:OMOK,mafia:MAFIA,liar:LIAR,fruit:FRUIT,onecard:ONECARD,tetris:TETRIS};
 
 /* ===================== 화면 ===================== */
 const HOME_GAMES=[
@@ -1839,7 +2082,8 @@ const HOME_GAMES=[
   ['🕴️','마피아','마피아·경찰·의사·시민, 토론과 투표로 범인 찾기 (6~10명)','mafia'],
   ['🤥','라이어 게임','한 명만 제시어를 몰라요, 힌트로 라이어 찾기 (3~10명)','liar'],
   ['🛎️','과일 종치기','같은 과일이 5개면 움직이는 종을 먼저 클릭 (2~6명)','fruit'],
-  ['🃏','원카드','무늬·숫자 맞춰 내고 먼저 다 털기, 공격 카드 있음 (2~6명)','onecard']
+  ['🃏','원카드','무늬·숫자 맞춰 내고 먼저 다 털기, 공격 카드 있음 (2~6명)','onecard'],
+  ['🧱','블록 쌓기 대전','줄을 지워 상대에게 방해줄 공격, 끝까지 살아남기 (1~4명)','tetris']
 ];
 function homeHTML(){
   const nm=esc(myName||ls('xlsmini-name')||'');
@@ -1913,6 +2157,7 @@ function myTurn(){
   if(S.game==='liar')return LIAR.myTurn();
   if(S.game==='fruit')return FRUIT.myTurn();
   if(S.game==='onecard')return ONECARD.myTurn();
+  if(S.game==='tetris')return TETRIS.myTurn();
   return false;
 }
 function formulaText(){
@@ -2172,6 +2417,10 @@ $('#content').addEventListener('contextmenu',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();if(!$('#dlg').hidden)closeDlg();toggleBoss();return;}
+  // 블록 쌓기 대전: 방향키·스페이스·Z·X·C (입력칸에 있을 땐 제외)
+  if(S&&S.phase==='game'&&S.game==='tetris'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!document.body.classList.contains('boss')){
+    if(tbKey(e)){e.preventDefault();return;}
+  }
   // 과일 종치기: 스페이스바로 카드 뒤집기 (입력칸에 있을 땐 제외)
   if((e.key===' '||e.code==='Space')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&S&&S.phase==='game'&&S.game==='fruit'&&!document.body.classList.contains('boss')){
     e.preventDefault();if(!e.repeat&&FRUIT.myTurn())act({type:'fflip'});return;

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>블록 쌓기 대전 규칙과 공략 - 엑셀 미니게임</title>
+<meta name="description" content="최대 4명이 같은 블록 순서로 동시에 쌓으며 줄을 지워 상대에게 방해줄을 보내는 온라인 블록 쌓기 대전의 규칙, 조작법, 공격·상쇄 방식과 공략.">
+<link rel="canonical" href="https://yunikism.kr/game-tetris">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="엑셀 미니게임">
+<meta property="og:title" content="블록 쌓기 대전 규칙과 공략 - 엑셀 미니게임">
+<meta property="og:description" content="최대 4명이 같은 블록 순서로 동시에 쌓으며 줄을 지워 상대에게 방해줄을 보내는 온라인 블록 쌓기 대전의 규칙, 조작법, 공격·상쇄 방식과 공략.">
+<meta property="og:image" content="https://yunikism.kr/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23217346'/%3E%3Cpath d='M9 8l14 16M23 8L9 24' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6056528810711682" crossorigin="anonymous"></script>
+<style>
+:root{--g:#217346;--ink:#222;--sub:#595959;--line:#d9d9d9;--soft:#f3f7f4;--navy:#1f3864}
+*{box-sizing:border-box}
+body{margin:0;font-family:'맑은 고딕','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:var(--ink);background:#eef1ef;line-height:1.8;font-size:16px}
+header{background:var(--g);color:#fff}
+.hw{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.logo{color:#fff;text-decoration:none;font-weight:800;font-size:18px;margin-right:auto}
+header nav a{color:#e6f2ea;text-decoration:none;font-size:14px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+header nav a:hover,header nav a.on{background:rgba(255,255,255,.18);color:#fff}
+main{max-width:860px;margin:0 auto;background:#fff;padding:20px 22px 36px;min-height:70vh}
+.crumb{font-size:13px;color:var(--sub)}
+.crumb a{color:var(--sub)}
+h1{font-size:28px;color:var(--navy);margin:6px 0 10px;line-height:1.35}
+h2{font-size:20px;color:var(--navy);border-bottom:2px solid #8ea9db;padding-bottom:4px;margin-top:34px}
+h3{font-size:17px;margin:20px 0 4px}
+.lead{font-size:17px;color:#333}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.meta span{background:var(--soft);border:1px solid #cfe3d6;border-radius:999px;padding:2px 12px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#4472c4;color:#fff;font-weight:600}
+td:first-child,th:first-child{white-space:nowrap}
+tr:nth-child(even) td{background:#f5f8fd}
+.tip{background:#fff8e1;border-left:4px solid #ffc000;padding:10px 14px;margin:12px 0}
+.cta{margin:30px 0 8px}
+.cta a{display:inline-block;background:var(--g);color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:12px 0}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-decoration:none;color:var(--ink);display:block;background:#fff}
+.card:hover{border-color:var(--g);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card b{font-size:17px;color:var(--navy)}
+.card small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.faq dt{font-weight:700;margin-top:14px}
+.faq dd{margin:2px 0 0 0;color:#333}
+.log li{margin-bottom:6px}
+footer{max-width:860px;margin:0 auto;padding:16px;font-size:13px;color:var(--sub);text-align:center}
+footer a{color:var(--sub)}
+@media (max-width:600px){main{padding:16px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="hw"><a class="logo" href="./">📗 엑셀 미니게임</a><nav><a href="./">🎮 게임하기</a><a href="games" class="on">📘 게임 공략</a><a href="guide">❓ 이용 안내</a><a href="updates">📰 업데이트</a><a href="about">ℹ️ 소개</a><a href="contact">✉️ 문의</a></nav></div></header>
+<main>
+<div class="crumb"><a href="./">홈</a> › <a href="games">게임 공략</a> › 블록 쌓기 대전</div>
+<h1>🧱 블록 쌓기 대전 규칙과 공략</h1><div class="meta"><span>👥 1~4명</span><span>⏱️ 한 판 3~10분</span></div>
+<p class="lead">블록 쌓기 대전은 위에서 떨어지는 블록을 돌리고 옮겨서 <b>가로줄을 빈틈없이 채우면 그 줄이 사라지는</b> 낙하 블록 퍼즐을, 최대 4명이 동시에 겨루는 대전 모드예요. 줄을 한 번에 여러 개 지우면 상대 판 아래에 <b>방해줄</b>이 밀려 올라가고, 블록이 맨 위까지 차면 탈락해요. 마지막까지 살아남는 사람이 이깁니다.</p>
+<h2>기본 규칙</h2>
+<table>
+<tr><th>항목</th><th>내용</th></tr>
+<tr><td>판 크기</td><td>가로 10칸 × 세로 20칸 (엑셀 셀 모양)</td></tr>
+<tr><td>블록</td><td>막대(I)·네모(O)·T·S·Z·J·L 7가지. <b>모든 참가자에게 같은 순서</b>로 나와서 운이 아니라 실력 싸움이에요.</td></tr>
+<tr><td>속도</td><td>30초마다 레벨이 올라 블록이 점점 빨리 떨어져요.</td></tr>
+<tr><td>탈락</td><td>새 블록이 나올 자리가 막히거나 블록이 맨 위를 넘으면 탈락</td></tr>
+<tr><td>승리</td><td>마지막까지 살아남은 한 명. 혼자 하면 연습 모드로 지운 줄 수를 기록해요.</td></tr>
+<tr><td>인원</td><td>1~4명. 방에 5명 이상 있으면 먼저 들어온 4명이 참가하고 나머지는 관전해요.</td></tr>
+</table>
+<h2>조작법</h2>
+<table>
+<tr><th>키</th><th>동작</th></tr>
+<tr><td>← →</td><td>좌우 이동</td></tr>
+<tr><td>↑ 또는 X</td><td>시계 방향 회전</td></tr>
+<tr><td>Z</td><td>반시계 방향 회전</td></tr>
+<tr><td>↓</td><td>빨리 내리기</td></tr>
+<tr><td>스페이스바</td><td>바로 떨어뜨리기 (점선으로 보이는 자리에 바로 놓여요)</td></tr>
+<tr><td>C</td><td>보관: 지금 블록을 보관함에 넣고 보관해 둔 블록을 꺼내요. 블록 하나당 한 번만 쓸 수 있어요.</td></tr>
+</table>
+<h2>공격과 방해줄</h2>
+<table>
+<tr><th>한 번에 지운 줄</th><th>1줄</th><th>2줄</th><th>3줄</th><th>4줄</th></tr>
+<tr><td>상대에게 보내는 방해줄</td><td>0</td><td>1</td><td>2</td><td>4</td></tr>
+</table>
+<ul>
+<li>공격은 살아 있는 상대 중 한 명에게 무작위로 날아가요. 오른쪽 기록에 누가 누구를 공격했는지 남아요.</li>
+<li>공격을 받으면 바로 올라오지 않고 <b>"받을 방해줄"</b>로 대기해요. 다음 블록을 놓을 때 <b>줄을 지우면 그만큼 상쇄</b>되고, 줄을 못 지우면 대기 중인 방해줄이 한꺼번에 아래에서 밀려 올라와요.</li>
+<li>방해줄은 회색이고 한 칸씩 구멍이 뚫려 있어요. 구멍을 채우면 방해줄도 지울 수 있어요.</li>
+</ul>
+<h2>이기는 공략</h2>
+<ol>
+<li><b>4줄 한 번에 지우기 노리기</b>: 오른쪽 한 줄을 비워 두고 나머지를 평평하게 쌓은 뒤 막대(I) 블록으로 4줄을 한꺼번에 지우면 방해줄 4줄을 보낼 수 있어요. 대전에서 가장 강력한 공격이에요.</li>
+<li><b>다음 블록 미리 보기</b>: 왼쪽에 다음 블록 4개가 보여요. 지금 블록을 놓을 때 다음 블록이 들어갈 자리까지 생각하면 구멍이 줄어요.</li>
+<li><b>보관 활용</b>: 막대 블록이 나오면 바로 쓰지 말고 보관해 뒀다가, 4줄을 지울 준비가 됐을 때 꺼내 쓰세요.</li>
+<li><b>받을 방해줄이 쌓이면 일단 지우기</b>: 상태줄에 "방해줄 n줄이 올라오려고 해요"가 뜨면 큰 공격을 노리기보다 1~2줄이라도 빨리 지워서 상쇄하는 게 안전해요.</li>
+<li><b>높이 관리</b>: 판의 절반을 넘게 쌓였다면 욕심을 버리고 낮추는 데 집중하세요. 레벨이 오를수록 실수를 만회하기 어려워요.</li>
+</ol>
+<div class="tip">💡 업무 화면(ESC)으로 전환하면 내 블록은 멈추지만 다른 사람의 경기는 계속돼요. 돌아오면 상대가 보낸 방해줄이 기다리고 있을 수 있어요!</div>
+<h2>자주 묻는 질문</h2>
+<dl class="faq">
+<dt>모두 같은 블록이 나오나요?</dt><dd>네. 게임을 시작할 때 정해진 순서대로 모든 참가자에게 같은 블록이 나와요. 같은 조건에서 누가 더 잘 쌓는지 겨루는 거예요.</dd>
+<dt>상대 화면도 보이나요?</dt><dd>오른쪽 경쟁 현황에 상대의 판이 작게 실시간으로 보여요. 상대가 위험해 보이면 공격을 몰아줄 타이밍이에요.</dd>
+<dt>휴대폰에서도 되나요?</dt><dd>키보드로 조작하는 게임이라 PC에서 즐기는 걸 추천해요.</dd>
+</dl>
+<div class="cta"><a href="./">▶ 지금 바로 플레이하기</a></div><h2>다른 게임 공략</h2><div class="cards"><a class="card" href="game-mine"><b>💣 지뢰찾기 대전</b><small>1~10명 · 한 판 3~5분</small></a><a class="card" href="game-bingo"><b>🔢 빙고</b><small>2~10명 · 한 판 5~10분</small></a><a class="card" href="game-word"><b>💬 끝말잇기</b><small>2~10명 · 한 판 5~10분</small></a><a class="card" href="game-omok"><b>⚫ 오목</b><small>2명 · 한 판 5~15분</small></a><a class="card" href="game-mafia"><b>🕴️ 마피아</b><small>6~10명 · 한 판 15~30분</small></a><a class="card" href="game-liar"><b>🤥 라이어 게임</b><small>3~10명 · 한 판 5~10분</small></a><a class="card" href="game-fruit"><b>🛎️ 과일 종치기</b><small>2~6명 · 한 판 5분</small></a><a class="card" href="game-onecard"><b>🃏 원카드</b><small>2~6명 · 한 판 5~15분</small></a></div>
+</main>
+<footer>© 2026 엑셀 미니게임 (yunikism.kr) · 문의 <a href="mailto:yunikhaha@naver.com">yunikhaha@naver.com</a><br>
+<a href="games">게임 공략</a> · <a href="guide">이용 안내</a> · <a href="updates">업데이트 소식</a> · <a href="about">사이트 소개</a> · <a href="contact">문의</a> · <a href="privacy">개인정보처리방침</a></footer>
+</body>
+</html>
