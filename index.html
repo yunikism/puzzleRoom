@@ -205,6 +205,8 @@ body.nomemo #side{display:none}
 .oc-atk{background:#ffc7ce;color:#9c0006;border:2px solid #c00000;font-weight:800;font-size:18px;padding:4px 10px;display:inline-block;line-height:1.4}
 .oc-atk small{display:block;font-size:12px;font-weight:600}
 .xb.oc-one{background:#c00000;color:#fff;border-color:#900;font-weight:700;height:30px;animation:shareGlow 1s infinite}
+.xb.oc-one:disabled{background:#d9d9d9;color:#666;border-color:#bfbfbf;animation:none}
+.xb.oc-pre.on{background:#e2efda;border-color:#548235;color:#375623;font-weight:700}
 .oc-sbtn{font-size:18px;height:30px;min-width:40px}.oc-sbtn.red{color:#c00000}
 .oc-back{color:#4472c4;letter-spacing:-2px;font-size:11px}
 /* tetris-like */
@@ -215,6 +217,19 @@ body.nomemo #side{display:none}
 .tb-stat{line-height:1.9;margin-top:8px}
 .tb-me{border:1px solid #bfbfbf;background:#fff;display:block}
 .tb-opps{display:flex;gap:10px;flex-wrap:wrap;background:#fff;padding:4px 0;max-width:420px}
+.tb-opps.sm{gap:8px;max-width:330px}.tb-opps.sm .tb-opp{width:100px;padding:4px}.tb-opps.sm .fr-cnt{font-size:11px}
+.tb-hint{max-width:400px;white-space:normal}
+.dq-chart{border:1px solid #bfbfbf;background:#fff;padding:6px 8px 8px;width:658px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.dq-cap{font-size:13px;color:#595959;text-align:center;margin-bottom:4px}
+#dqCv{display:block;border:1px solid #d9d9d9;width:640px;height:400px;touch-action:none;background:#fff}
+#dqCv.on{cursor:crosshair}
+.dq-word{font-size:15px;margin:6px 0;background:#fff;padding:2px 4px}.dq-word b{font-size:18px;color:#1f4e78}.dq-word small{color:#7f7f7f}
+.dq-mask{letter-spacing:3px}
+.dq-pick .xb{height:34px;font-size:15px;padding:0 14px}.dq-pick small{font-size:11px;opacity:.8}
+.dq-tools{flex-wrap:wrap;gap:4px}.dq-tools .k{font-size:12px;color:#595959;margin:0 2px 0 8px}
+.dq-sw{width:22px;height:22px;border:1px solid #bfbfbf;cursor:pointer;padding:0;font-size:12px;color:#595959}.dq-sw.on{outline:2px solid #217346;outline-offset:1px}
+.dq-sz{width:30px;display:inline-flex;align-items:center;justify-content:center}.dq-sz i{display:block;flex:none;border-radius:50%;background:#222}.dq-sz.on{background:#e2efda;border-color:#217346}
+
 .tb-opp{border:2px solid #d4d4d4;padding:6px;width:128px;background:#fff}
 .tb-opp canvas{display:block;border:1px solid #d4d4d4}
 .tb-opp.out{opacity:.5}
@@ -459,9 +474,10 @@ function leaveRoom(){if(confirm('회의실에서 나갈까요?'+(isHost?' (방�
 function guestRecv(d){
   if(!d||typeof d!=='object')return;
   if(d.t==='state'){
-    const first=!S;S=d.s;clockOff=Date.now()-S.now;
+    const first=!S;S=d.s;clockOff=Date.now()-S.now;dqSyncCheck();
     if(first){clearTimeout(joinTimer);$('#msgbar').hidden=true;}
     render();
+  }else if(d.t==='dseg'||d.t==='dfull'){dqRecv(d);
   }else if(d.t==='reject'){clearTimeout(joinTimer);const m=d.msg;setTimeout(()=>{cleanup();msg(m);},50);}
 }
 function hostRecv(c,d){
@@ -516,6 +532,7 @@ function handleAction(pid,a){
     const p=P(pid);const m=String(a.m||'').trim().slice(0,200);if(!p||!m)return;
     let to='';
     if(S.phase==='game'&&S.game==='mafia'){to=MAFIA.chatScope(pid,S.g);if(to===null)return;}
+    if(S.phase==='game'&&S.game==='draw'&&DRAW.chatHook(pid,m))return;
     S.chat.push({n:p.name,c:p.color,ti:p.ti,nc:p.nc,m,to});S.chatN++;if(S.chat.length>80)S.chat.shift();
     broadcast();return;
   }
@@ -947,7 +964,7 @@ function omokClick(i){
   act({type:'oput',i});
 }
 
-/* ===================== 게임 5: 마피아 (6~10명) ===================== */
+/* ===================== 게임 5: 마피아 (5~10명) ===================== */
 const ROLE_INFO={
   mafia:{n:'마피아',team:'m',e:'🕴️',d:'밤마다 동료 마피아와 함께 한 명을 골라 제거해요. 밤에는 마피아끼리 몰래 대화할 수 있어요. 마피아 수가 나머지와 같아지면 승리!'},
   police:{n:'경찰',team:'c',e:'🔍',d:'밤마다 한 명을 조사해서 마피아인지 아닌지 알아내요. 결과는 아침에 나만 볼 수 있어요.'},
@@ -955,6 +972,7 @@ const ROLE_INFO={
   citizen:{n:'시민',team:'c',e:'👔',d:'특별한 능력은 없지만, 토론과 투표로 마피아를 찾아내는 게 핵심이에요.'}
 };
 const MAFIA_SETUP={
+  5:['mafia','police','doctor','citizen','citizen'],
   6:['mafia','mafia','police','doctor','citizen','citizen'],
   7:['mafia','mafia','police','doctor','citizen','citizen','citizen'],
   8:['mafia','mafia','police','doctor','citizen','citizen','citizen','citizen'],
@@ -962,7 +980,7 @@ const MAFIA_SETUP={
   10:['mafia','mafia','mafia','police','doctor','citizen','citizen','citizen','citizen','citizen']
 };
 const MAFIA={
-  name:'마피아',sheet:'인사평가',min:6,max:10,
+  name:'마피아',sheet:'인사평가',min:5,max:10,
   desc:'마피아·경찰·의사·시민. 밤에는 능력을 쓰고 낮에는 토론·투표로 마피아를 찾아요',
   T:{role:12,night:40,day:120,vote:30,exec:7},
   start(){
@@ -1617,7 +1635,8 @@ const ocSuit=c=>c[0];
 const ocRank=c=>c.slice(1);
 const ocJoker=c=>c[0]==='X';
 const ocAtk=c=>c==='XC'?7:c==='XB'?5:c==='SA'?5:ocRank(c)==='A'?3:ocRank(c)==='2'?2:0;
-const LOC={sel:[]};
+const LOC={sel:[],pre:false};
+const OC_GRACE=1500; // 원카드가 된 사람만 먼저 누를 수 있는 시간(ms)
 const ONECARD={
   name:'원카드',sheet:'카드정산',min:2,max:6,
   desc:'무늬나 숫자를 맞춰 내고 먼저 다 털면 승리! 공격(2·A·조커), J·Q·K·7 특수 카드, 원카드 버튼',
@@ -1682,7 +1701,7 @@ const ONECARD={
     return false;
   },
   // 같은 숫자는 여러 장 한 번에 낼 수 있어요 (첫 장만 바닥과 맞으면 OK)
-  play(pid,cs,suit){
+  play(pid,cs,suit,one){
     const g=S.g;if(g.order[g.turn]!==pid)return;
     const hand=g.hands[pid];
     cs=[...new Set((Array.isArray(cs)?cs:[cs]).map(String))].filter(Boolean);
@@ -1708,7 +1727,7 @@ const ONECARD={
     }
     g.log.push(msgt);g.last=last;
     if(!hand.length){g.log.push('🎉 '+this.nm(pid)+' 님이 카드를 다 털었어요!');this.finish(pid);return;}
-    if(hand.length===1)g.oneCard={id:pid,done:false};
+    if(hand.length===1){g.oneCard={id:pid,done:!!one,at:Date.now()};if(one)g.log.push('☝️ '+this.nm(pid)+' 님 "원카드!" 미리 선언 성공');}
     else if(g.oneCard&&g.oneCard.id===pid)g.oneCard=null;
     if(step===0)this.arm();else this.advance(step);
     broadcast();
@@ -1725,6 +1744,7 @@ const ONECARD={
   },
   oneCardPress(pid){
     const g=S.g;const oc=g.oneCard;if(!oc||oc.done||g.out[pid])return;
+    if(pid!==oc.id&&Date.now()-oc.at<OC_GRACE)return; // 처음 1.5초는 본인만
     oc.done=true;
     if(pid===oc.id)g.log.push('☝️ '+this.nm(pid)+' 님 "원카드!" 선언 성공');
     else{
@@ -1737,7 +1757,7 @@ const ONECARD={
   },
   action(pid,a){
     const g=S.g;if(!g.order.includes(pid)||g.out[pid])return;
-    if(a.type==='ocplay')this.play(pid,a.cs||a.c,a.s);
+    if(a.type==='ocplay')this.play(pid,a.cs||a.c,a.s,!!a.one);
     else if(a.type==='ocdraw')this.draw(pid);
     else if(a.type==='ocone')this.oneCardPress(pid);
   },
@@ -1781,7 +1801,8 @@ const ONECARD={
     // 원카드 버튼 (누구나)
     if(play&&g.oneCard&&!g.oneCard.done&&!g.out[myId]&&g.order.includes(myId)){
       const mine=g.oneCard.id===myId;
-      h+='<div class="bar"><button class="xb oc-one" data-a="ocone">☝️ 원카드!</button><span class="'+(mine?'bad':'stat')+'">'+(mine?'카드가 1장! 먼저 누르세요!':nm(g.oneCard.id)+' 님이 1장 남았어요! 먼저 누르면 벌칙 1장')+'</span></div>';
+      const wait=!mine&&nowH()<(g.oneCard.at||0)+OC_GRACE;
+      h+='<div class="bar"><button class="xb oc-one" data-a="ocone"'+(mine?'':' data-ocg="'+((g.oneCard.at||0)+OC_GRACE)+'"')+(wait?' disabled':'')+'>☝️ 원카드!</button><span class="'+(mine?'bad':'stat')+'">'+(mine?'카드가 1장! 1.5초 안에 누르세요! (스페이스바 / O 키도 돼요)':nm(g.oneCard.id)+' 님이 1장 남았어요! 1.5초 뒤부터 먼저 누르면 벌칙 1장')+'</span></div>';
     }
     // 내 손패
     const hand=(g.hands&&g.hands[myId])||[];
@@ -1804,8 +1825,10 @@ const ONECARD={
           h+='<div class="bar"><span class="stat">선택 '+sel.length+'장:</span>'+sel.map(c=>this.cardHTML(c,'mini')).join('');
           if(r0==='7')h+='<span class="stat">바꿀 무늬 →</span>'+Object.keys(OC_SUIT).map(s=>'<button class="xb oc-sbtn'+(s==='H'||s==='D'?' red':'')+'" data-a="ocsuit" data-v="'+s+'">'+OC_SUIT[s]+'</button>').join('');
           else h+='<button class="xb pri" data-a="ocgo">'+sel.length+'장 내기</button>';
+          if(hand.length-sel.length===1)h+='<button class="xb oc-pre'+(LOC.pre?' on':'')+'" data-a="ocpre">☝️ 원카드 같이 선언 '+(LOC.pre?'✔':'')+'</button>';
           h+='<button class="xb" data-a="occancel">취소</button></div>';
         }else if(my){
+          if(hand.length===2)h+='<div class="bar"><button class="xb oc-pre'+(LOC.pre?' on':'')+'" data-a="ocpre">☝️ 원카드 미리 선언 '+(LOC.pre?'✔ (켜짐)':'')+'</button><span class="hint">켜 두고 카드를 내면 1장 남는 순간 자동으로 원카드!</span></div>';
           h+='<div class="bar"><button class="xb" data-a="ocdraw">🂠 카드 먹기 ('+(g.attack>0?g.attack:1)+'장)</button><span class="hint">낼 카드가 없으면 먹고 차례를 넘겨요</span></div>';
         }
       }
@@ -1831,15 +1854,15 @@ function ocPlayClick(c){
   const g=ONECARD.view(),hand=(g.hands&&g.hands[myId])||[];
   if(!LOC.sel.length){
     const same=!ocJoker(c)&&hand.some(x=>x!==c&&!ocJoker(x)&&ocRank(x)===ocRank(c));
-    if(!same&&ocRank(c)!=='7'){act({type:'ocplay',cs:[c]});return;} // 같은 숫자가 없으면 바로 내기
+    if(!same&&ocRank(c)!=='7'){act({type:'ocplay',cs:[c],one:LOC.pre});LOC.pre=false;return;} // 같은 숫자가 없으면 바로 내기
     LOC.sel=[c];
   }else if(LOC.sel.includes(c)){if(c!==LOC.sel[0])LOC.sel=LOC.sel.filter(x=>x!==c);}
   else LOC.sel.push(c);
   lastHTML=null;render();
 }
-function ocGo(suit){const cs=LOC.sel.slice();LOC.sel=[];if(cs.length)act({type:'ocplay',cs,s:suit});}
+function ocGo(suit){const cs=LOC.sel.slice();LOC.sel=[];if(cs.length)act({type:'ocplay',cs,s:suit,one:LOC.pre});LOC.pre=false;}
 
-/* ===================== 게임 9: 블록 쌓기 대전 (1~4명) ===================== */
+/* ===================== 게임 9: 블록 쌓기 대전 (1~6명) ===================== */
 const TB_W=10,TB_H=20;
 // 1:I 2:O 3:T 4:S 5:Z 6:J 7:L 8:방해줄
 const TB_BASE={1:[[0,1],[1,1],[2,1],[3,1]],2:[[1,0],[2,0],[1,1],[2,1]],3:[[1,0],[0,1],[1,1],[2,1]],4:[[1,0],[2,0],[0,1],[1,1]],5:[[0,0],[1,0],[1,1],[2,1]],6:[[0,0],[0,1],[1,1],[2,1]],7:[[2,0],[0,1],[1,1],[2,1]]};
@@ -1859,10 +1882,10 @@ function tbCells(t,r){
 const LT={key:''}; // 내 화면에서 돌아가는 판
 
 const TETRIS={
-  name:'블록 쌓기 대전',sheet:'물류적재',min:1,max:4,
-  desc:'떨어지는 블록으로 줄을 채워 지우면 상대에게 방해줄 공격! 끝까지 살아남으면 승리 (5명 이상이면 4명만 참가)',
+  name:'블록 쌓기 대전',sheet:'물류적재',min:1,max:6,
+  desc:'떨어지는 블록으로 줄을 채워 지우면 상대에게 방해줄 공격! 끝까지 살아남으면 승리 (7명 이상이면 6명만 참가)',
   start(){
-    const ids=S.players.map(p=>p.id).slice(0,4);
+    const ids=S.players.map(p=>p.id).slice(0,6);
     const g={order:ids,names:{},alive:{},boards:{},stats:{},inc:{},deadOrder:[],seed:Math.floor(Math.random()*1e9),
              t0:Date.now()+3500,incId:0,log:[],key:Date.now()+'-'+Math.random()};
     ids.forEach(id=>{g.names[id]=pname(id);g.alive[id]=true;g.boards[id]='';g.stats[id]={lines:0,sent:0};g.inc[id]=[];});
@@ -1922,13 +1945,13 @@ const TETRIS={
          '<div class="k">대기 목록</div><canvas id="tbNext" width="84" height="200"></canvas>'+
          '<div class="tb-stat">지운 줄 <b id="tbLines">0</b><br>보낸 공격 <b id="tbSent">0</b><br>레벨 <b id="tbLvl">1</b><br>받을 방해줄 <b id="tbPend" class="bad">0</b></div></div>'+
          '<canvas id="tbMe" class="tb-me" width="272" height="518"></canvas></div>'+
-         '<div class="hint">← → 이동 · ↑ 또는 X 회전 · Z 반대로 회전 · ↓ 빨리 내리기 · 스페이스바 바로 떨어뜨리기 · C 보관<br>2줄 이상 한 번에 지우면 방해줄 공격 (2줄→1, 3줄→2, 4줄→4). 블록마다 <b>연속으로 지우면 콤보</b> 추가 공격, <b>4줄 지우기를 연달아</b> 하면 백투백 +1. 받을 방해줄은 줄을 지우면 상쇄돼요.</div>';
-    }else h+='<div class="mf-ann">👀 관전 중이에요. (블록 쌓기 대전은 최대 4명)</div>';
-    h+='</div><div class="sec"><div class="ttl">경쟁 현황</div><div class="tb-opps">';
+         '<div class="hint tb-hint">← → 이동 · ↑ 또는 X 회전 · Z 반대로 회전 · ↓ 빨리 내리기 · 스페이스바 바로 떨어뜨리기 · C 보관<br>2줄 이상 한 번에 지우면 방해줄 공격 (2줄→1, 3줄→2, 4줄→4). 블록마다 <b>연속으로 지우면 콤보</b> 추가 공격, <b>4줄 지우기를 연달아</b> 하면 백투백 +1. 받을 방해줄은 줄을 지우면 상쇄돼요.</div>';
+    }else h+='<div class="mf-ann">👀 관전 중이에요. (블록 쌓기 대전은 최대 6명)</div>';
+    h+='</div><div class="sec"><div class="ttl">경쟁 현황</div><div class="tb-opps'+(others.length>3?' sm':'')+'">';
     others.forEach(id=>{
       const i=g.order.indexOf(id);
       h+='<div class="tb-opp'+(g.alive[id]?'':' out')+'"><div class="fr-name"><span class="dot" style="background:'+pcol(id)+'"></span>'+nm(id)+'</div>'+
-         '<canvas id="tbOpp'+i+'" width="110" height="220"></canvas><div class="fr-cnt">'+(g.alive[id]?(play?'🟢 적재 중':'🏆 생존'):'💀 탈락')+' · 줄 '+g.stats[id].lines+' · 공격 '+g.stats[id].sent+'</div></div>';
+         (others.length>3?'<canvas id="tbOpp'+i+'" width="90" height="180"></canvas>':'<canvas id="tbOpp'+i+'" width="110" height="220"></canvas>')+'<div class="fr-cnt">'+(g.alive[id]?(play?'🟢 적재 중':'🏆 생존'):'💀 탈락')+' · 줄 '+g.stats[id].lines+' · 공격 '+g.stats[id].sent+'</div></div>';
     });
     if(!others.length)h+='<div class="hint">혼자 연습 중이에요. 친구가 들어오면 같이 대결할 수 있어요!</div>';
     h+='</div><div class="sub">📰 기록</div><table class="xt log">'+([...g.log].reverse().slice(0,6).map(t=>'<tr><td>'+esc(t)+'</td></tr>').join('')||'<tr><td>아직 기록이 없어요</td></tr>')+'</table></div></div>';
@@ -2107,11 +2130,214 @@ function tbLoop(){
     const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
     set('#tbLines',LT.lines||0);set('#tbSent',LT.sent||0);set('#tbLvl',LT.lvl||1);set('#tbPend',(LT.pending||[]).reduce((a,b)=>a+b.n,0));
   }else{const st=$('#tbStatus');if(st)st.textContent=S.phase==='game'?'관전 중':'경기 종료';}
-  g.order.forEach((id,i)=>{if(id===myId&&me)return;const s=g.boards[id]||'';tbDraw($('#tbOpp'+i),(x,y)=>+(s[y*TB_W+x]||0),11,{dim:g.alive[id]?null:'#REF!'});});
+  g.order.forEach((id,i)=>{if(id===myId&&me)return;const s=g.boards[id]||'';tbDraw($('#tbOpp'+i),(x,y)=>+(s[y*TB_W+x]||0),($('#tbOpp'+i)&&$('#tbOpp'+i).width===90)?9:11,{dim:g.alive[id]?null:'#REF!'});});
   LT.raf=requestAnimationFrame(tbLoop);
 }
 
-const GAMES={mine:MINE,bingo:BINGO,word:WORD,omok:OMOK,mafia:MAFIA,liar:LIAR,fruit:FRUIT,onecard:ONECARD,tetris:TETRIS};
+/* ===================== 게임 10: 그림 퀴즈 (2~10명) ===================== */
+const DQ_CATS=['🍜 음식','🐶 동물','💼 직업','⚽ 스포츠','📱 물건','🍎 과일·채소','🚗 탈것','🌦️ 자연·날씨','👕 패션·뷰티','🏢 회사생활','📍 장소','🍺 음료·술','🏫 학교생활'];
+const DQ_W=640,DQ_H=400;
+const DQ_COLORS=['#222222','#c00000','#ed7d31','#ffc000','#548235','#2f5597','#7030a0','#7f6000','#ffffff'];
+const DQ_SIZES=[3,7,16];
+const dqNorm=t=>String(t||'').replace(/[\s.,!?~·]/g,'').toLowerCase();
+function dqPool(cat){return (LIAR_WORDS[cat]||[]).filter(w=>!/\s/.test(w)&&w.length<=6);}
+const LD={key:null,strokes:[],down:false,si:-1,buf:[],ft:null,c:DQ_COLORS[0],w:DQ_SIZES[0],syncAt:0};
+const DRAW={
+  name:'그림 퀴즈',sheet:'도식화',min:2,max:10,
+  desc:'제시어 3개 중 하나를 골라 그리면 나머지가 맞혀요. 빨리 맞힐수록 높은 점수 (모두 한 번씩 그려요)',
+  T:{pick:12,draw:80,reveal:5,hint1:30,hint2:55},
+  start(){
+    const ids=S.players.map(p=>p.id).slice(0,10);
+    const g={order:ids,names:{},score:{},t:0,turns:ids.length*(ids.length<=3?2:1),key:0,phase:'pick',drawer:null,choices:[],word:'',cat:'',
+             strokes:[],guessed:{},hint:0,t0:0,deadline:0,log:[],last:null};
+    ids.forEach(id=>{g.names[id]=pname(id);g.score[id]=0;});
+    S.g=g;this.nextTurn(true);
+  },
+  nm(id){const g=S.g;return esc((g&&g.names[id])||pname(id));},
+  players(){const g=S.g;return g.order.filter(id=>P(id));},
+  guessers(){const g=S.g;return this.players().filter(id=>id!==g.drawer);},
+  nextTurn(first){
+    const g=S.g;
+    if(this.players().length<2){this.end();return;}
+    while(g.t<g.turns&&!P(g.order[g.t%g.order.length]))g.t++;
+    if(g.t>=g.turns){this.end();return;}
+    g.drawer=g.order[g.t%g.order.length];g.key++;g.phase='pick';g.word='';g.cat='';g.strokes=[];g.guessed={};g.hint=0;
+    const cats=shuffle(DQ_CATS.slice()).slice(0,3);
+    g.choices=cats.map(c=>{const pool=dqPool(c);return {w:pick(pool),c};});
+    const ms=this.T.pick*1000+(first?1500:0);g.deadline=Date.now()+ms;
+    setHostTimer(ms+200,()=>{if(S&&S.phase==='game'&&S.g===g&&g.phase==='pick')this.choose(g.drawer,Math.floor(Math.random()*3));});
+  },
+  choose(pid,i){
+    const g=S.g;if(g.phase!=='pick'||pid!==g.drawer)return;
+    const ch=g.choices[i|0]||g.choices[0];
+    g.word=ch.w;g.cat=ch.c;g.phase='draw';g.t0=Date.now();g.deadline=g.t0+this.T.draw*1000;
+    g.log.push('✏️ '+this.nm(pid)+' 님이 그리기 시작했어요');
+    this.arm();broadcast();
+  },
+  arm(){
+    const g=S.g,now=Date.now();
+    const nx=g.hint<1?g.t0+this.T.hint1*1000:g.hint<2?g.t0+this.T.hint2*1000:g.deadline;
+    setHostTimer(Math.max(50,nx-now),()=>{
+      if(!S||S.phase!=='game'||S.g!==g||g.phase!=='draw')return;
+      if(nx<g.deadline){g.hint++;g.log.push(g.hint===1?'💡 힌트: 주제 공개':'💡 힌트: 첫 글자 공개');this.arm();broadcast();}
+      else this.reveal('time');
+    });
+  },
+  reveal(why){
+    const g=S.g;if(g.phase!=='draw')return;
+    const n=Object.keys(g.guessed).length,dg=Math.min(15,n*3);
+    g.score[g.drawer]=(g.score[g.drawer]||0)+dg;
+    g.phase='reveal';g.deadline=Date.now()+this.T.reveal*1000;
+    g.last={w:g.word,drawer:g.drawer,n,dg};
+    g.log.push((why==='all'?'🎉 모두 맞혔어요! ':why==='left'?'🚪 그리던 사람이 나갔어요. ':'⏰ 시간 종료! ')+'정답은 「'+esc(g.word)+'」'+(dg?' · '+this.nm(g.drawer)+' 님 +'+dg:''));
+    setHostTimer(this.T.reveal*1000,()=>{if(S&&S.phase==='game'&&S.g===g){g.t++;this.nextTurn();broadcast();}});
+    broadcast();
+  },
+  guess(pid,text){
+    const g=S.g;if(g.phase!=='draw'||pid===g.drawer||g.guessed[pid]!=null||!g.order.includes(pid))return;
+    const t=String(text||'').trim().slice(0,20);if(!t)return;
+    if(dqNorm(t)===dqNorm(g.word)){
+      const k=Object.keys(g.guessed).length,pts=Math.max(3,10-2*k);
+      g.guessed[pid]=pts;g.score[pid]=(g.score[pid]||0)+pts;
+      g.log.push('✅ '+this.nm(pid)+' 님 정답! (+'+pts+')');
+      if(this.guessers().every(id=>g.guessed[id]!=null)){this.reveal('all');return;}
+    }else g.log.push('💬 '+this.nm(pid)+': '+esc(t));
+    if(g.log.length>40)g.log.splice(0,g.log.length-40);
+    broadcast();
+  },
+  chatHook(pid,m){ // 메모(채팅)에 정답을 써도 정답 처리, 그리는 사람·맞힌 사람은 정답 노출 금지
+    const g=S.g;if(!g||g.phase!=='draw'||!g.word)return false;
+    const hit=dqNorm(m).includes(dqNorm(g.word));
+    if(pid!==g.drawer&&g.guessed[pid]==null&&g.order.includes(pid)&&dqNorm(m)===dqNorm(g.word)){this.guess(pid,m);return true;}
+    if(hit&&(pid===g.drawer||g.guessed[pid]!=null))return true;
+    return false;
+  },
+  relay(msg,except){Object.entries(conns).forEach(([id,c])=>{if(id!==except){try{c.open&&c.send(msg);}catch(e){}}});},
+  action(pid,a){
+    const g=S.g;
+    if(a.type==='dpick')this.choose(pid,a.i);
+    else if(a.type==='dguess')this.guess(pid,a.t);
+    else if(a.type==='dsync'){const c=conns[pid];if(c&&c.open)try{c.send({t:'dfull',k:g.key,st:g.strokes});}catch(e){}}
+    else if(pid===g.drawer&&g.phase==='draw'){
+      if(a.type==='dseg'&&a.k===g.key){
+        const si=a.s|0,p=Array.isArray(a.p)?a.p.slice(0,400).map(v=>Math.max(0,Math.min(DQ_W,v|0))):[];
+        let st=g.strokes[si];
+        if(!st){if(si!==g.strokes.length||g.strokes.length>=1500)return;st={c:DQ_COLORS.includes(a.c)?a.c:'#222222',w:Math.max(1,Math.min(40,a.w|0||3)),p:[]};g.strokes.push(st);}
+        const from=st.p.length;if(from>6000)return;
+        st.p.push(...p);
+        this.relay({t:'dseg',k:g.key,s:si,c:st.c,w:st.w,p},pid);
+        if(myId!==pid)dqPaintSeg(st,from);
+      }else if(a.type==='dclear'||a.type==='dundo'){
+        if(a.type==='dclear')g.strokes=[];else g.strokes.pop();
+        this.relay({t:'dfull',k:g.key,st:g.strokes},pid);
+        if(myId!==pid)dqPaintAll();
+      }
+    }
+  },
+  leave(pid){
+    const g=S.g;
+    if(this.players().length<2){this.end();return;}
+    if(pid===g.drawer){
+      if(g.phase==='pick'){g.t++;this.nextTurn();}
+      else if(g.phase==='draw')this.reveal('left');
+    }else if(g.phase==='draw'&&this.guessers().length&&this.guessers().every(id=>g.guessed[id]!=null))this.reveal('all');
+  },
+  end(){
+    const g=S.g,ids=g.order.filter(id=>P(id)).sort((a,b)=>g.score[b]-g.score[a]);
+    const top=ids.length?g.score[ids[0]]:0;
+    finishGame(ids,id=>g.score[id]+'점',ids.filter(id=>g.score[id]===top&&top>0));
+  },
+  viewFor(pid){
+    const g=S.g,v=Object.assign({},g);
+    v.strokeN=g.strokes.length;delete v.strokes;
+    if(pid!==g.drawer)v.choices=null;
+    const see=pid===g.drawer||g.phase==='reveal'||g.guessed[pid]!=null;
+    if(!see&&g.word){v.len=g.word.length;v.word='';v.cat=g.hint>=1?g.cat:'';v.first=g.hint>=2?g.word[0]:'';}
+    return v;
+  },
+  view(){return isHost?this.viewFor(myId):S.g;},
+  myTurn(){const g=S.g;return !!(g&&S.phase==='game'&&g.drawer===myId);},
+  formula(){const g=this.view();return g.phase==='draw'?'=COUNTIF(정답자,"O") → '+Object.keys(g.guessed).length+'명':'=INDEX(제시어,RANDBETWEEN(1,3))';},
+  render(){
+    const g=this.view(),play=S.phase==='game',me=g.drawer===myId,inGame=g.order.includes(myId);
+    const turnNo=Math.min(g.t+1,g.turns);
+    let h='<div class="row"><div class="sec"><div class="ttl">업무 프로세스 도식화</div><div class="bar">';
+    if(play)h+='<span class="stat">'+turnNo+' / '+g.turns+'번째 · 그리는 사람: <b>'+this.nm(g.drawer)+'</b>'+(me?' (나)':'')+'</span><span>· 남은 시간 <span data-dl="'+g.deadline+'"></span></span>';
+    h+='</div>';
+    // 제시어 줄
+    if(play&&g.phase==='pick'){
+      if(me)h+='<div class="mf-ann">✏️ 그릴 제시어를 하나 고르세요!</div><div class="bar dq-pick">'+g.choices.map((c,i)=>'<button class="xb pri" data-a="dpick" data-v="'+i+'">'+esc(c.w)+' <small>'+esc(c.c)+'</small></button>').join('')+'</div>';
+      else h+='<div class="mf-ann">⏳ '+this.nm(g.drawer)+' 님이 제시어를 고르는 중이에요...</div>';
+    }else if(play&&g.phase==='draw'){
+      if(g.word)h+='<div class="dq-word">'+(me?'그릴 제시어: ':'정답: ')+'<b>'+esc(g.word)+'</b> <small>'+esc(g.cat)+'</small>'+(me?' <span class="hint">글자나 숫자를 쓰면 안 돼요!</span>':'')+'</div>';
+      else h+='<div class="dq-word">제시어: <b class="dq-mask">'+Array.from({length:g.len||0},(_,i)=>i===0&&g.first?esc(g.first):'○').join(' ')+'</b> <small>('+(g.len||0)+'글자'+(g.cat?' · 주제 '+esc(g.cat):'')+')</small></div>';
+    }else if(g.phase==='reveal'&&g.last)h+='<div class="dq-word">정답은 <b>'+esc(g.last.w)+'</b> · 맞힌 사람 '+g.last.n+'명</div>';
+    // 그림판 (차트 영역처럼)
+    h+='<div class="dq-chart"><div class="dq-cap">차트 1 — 프로세스 흐름도</div><canvas id="dqCv" width="'+DQ_W+'" height="'+DQ_H+'"'+(me&&play&&g.phase==='draw'?' class="on"':'')+'></canvas></div>';
+    if(me&&play&&g.phase==='draw'){
+      h+='<div class="bar dq-tools"><span class="k">선 색</span>'+DQ_COLORS.map(c=>'<button class="dq-sw'+(LD.c===c?' on':'')+'" data-a="dcol" data-v="'+c+'" style="background:'+c+'" title="'+(c==='#ffffff'?'지우개':c)+'">'+(c==='#ffffff'?'⌫':'')+'</button>').join('')+
+         '<span class="k">두께</span>'+DQ_SIZES.map(w=>'<button class="xb dq-sz'+(LD.w===w?' on':'')+'" data-a="dsize" data-v="'+w+'"><i style="width:'+(w+2)+'px;height:'+(w+2)+'px"></i></button>').join('')+
+         '<button class="xb" data-a="dundo">↶ 되돌리기</button><button class="xb" data-a="dclear">전체 지우기</button></div>';
+    }else if(play&&g.phase==='draw'&&inGame){
+      if(g.guessed[myId]!=null)h+='<div class="bar"><span class="stat ok">✅ 정답! +'+g.guessed[myId]+'점 · 다른 사람이 맞히길 기다리는 중</span></div>';
+      else h+='<div class="bar"><b>정답 입력</b><input id="dgIn" class="xi" style="width:220px" maxlength="20" autocomplete="off" placeholder="보이는 대로 입력하고 Enter"><button class="xb pri" data-a="dguess">제출</button><span class="hint">메모(채팅)에 써도 돼요</span></div>';
+    }else if(!inGame)h+='<div class="mf-ann">👀 관전 중이에요. 다음 판부터 같이 할 수 있어요.</div>';
+    h+='<div class="hint">빨리 맞힐수록 점수가 높아요 (10·8·6·4·3점). 그린 사람은 맞힌 사람 1명당 +3점. 30초 뒤 주제, 55초 뒤 첫 글자 힌트!</div></div>';
+    // 점수표 + 기록
+    h+='<div class="sec"><div class="ttl">참석자 점수</div><table class="xt"><tr><th>이름</th><th>점수</th><th>상태</th></tr>';
+    g.order.slice().sort((a,b)=>g.score[b]-g.score[a]).forEach(id=>{
+      if(!P(id))return;
+      const st=id===g.drawer&&play?'✏️ 그리는 중':g.guessed[id]!=null&&play&&g.phase==='draw'?'✅ 정답':'';
+      h+='<tr><td><span class="dot" style="background:'+pcol(id)+'"></span>'+nameHTML(id)+(id===myId?' (나)':'')+'</td><td>'+g.score[id]+'</td><td>'+st+'</td></tr>';
+    });
+    h+='</table><div class="sub">📰 기록</div><table class="xt log">'+([...g.log].reverse().slice(0,12).map(t=>'<tr><td>'+t+'</td></tr>').join('')||'<tr><td>아직 기록이 없어요</td></tr>')+'</table></div></div>';
+    return h;
+  }
+};
+/* ---- 그림판 (클라이언트) ---- */
+function dqList(){const g=S&&S.g;if(!g)return [];return (isHost&&g.drawer!==myId)?(g.strokes||[]):LD.strokes;}
+function dqLine(ctx,st,i){const p=st.p;ctx.strokeStyle=st.c;ctx.fillStyle=st.c;ctx.lineWidth=st.w;ctx.lineCap='round';ctx.lineJoin='round';
+  if(i===0){ctx.beginPath();ctx.arc(p[0],p[1],st.w/2,0,Math.PI*2);ctx.fill();if(p.length<4)return;i=2;}
+  ctx.beginPath();ctx.moveTo(p[i-2],p[i-1]);for(let j=i;j+1<p.length;j+=2)ctx.lineTo(p[j],p[j+1]);ctx.stroke();}
+function dqPaintAll(){const cv=$('#dqCv');if(!cv)return;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,DQ_W,DQ_H);
+  // 엑셀 차트처럼 연한 눈금선
+  ctx.strokeStyle='#eeeeee';ctx.lineWidth=1;for(let y=50;y<DQ_H;y+=50){ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(DQ_W,y+.5);ctx.stroke();}
+  dqList().forEach(st=>{if(st.p.length>=2)dqLine(ctx,st,0);});}
+function dqPaintSeg(st,from){const cv=$('#dqCv');if(!cv||st.p.length<2)return;dqLine(cv.getContext('2d'),st,from);}
+function dqSyncCheck(){ // 상태를 받을 때: 판이 바뀌었으면 비우고, 빠진 선이 있으면 다시 받기
+  if(!S||S.game!=='draw'||!S.g)return;const g=S.g;
+  if(LD.key!==g.key){LD.key=g.key;LD.strokes=[];LD.down=false;}
+  if(!isHost&&g.drawer!==myId&&g.phase==='draw'&&(g.strokeN||0)>LD.strokes.length&&Date.now()-LD.syncAt>2000){LD.syncAt=Date.now();act({type:'dsync'});}
+}
+function dqRecv(d){
+  if(!S||S.game!=='draw'||!S.g)return;
+  if(d.k!==S.g.key){LD.key=d.k;LD.strokes=[];}
+  if(d.t==='dfull'){LD.strokes=(d.st||[]).map(s=>({c:s.c,w:s.w,p:s.p.slice()}));dqPaintAll();return;}
+  let st=LD.strokes[d.s];
+  if(!st){if(d.s!==LD.strokes.length){if(Date.now()-LD.syncAt>1000){LD.syncAt=Date.now();act({type:'dsync'});}return;}st={c:d.c,w:d.w,p:[]};LD.strokes.push(st);}
+  const from=st.p.length;st.p.push(...d.p);dqPaintSeg(st,from);
+}
+function dqCanDraw(){const g=S&&S.g;return !!(g&&S.phase==='game'&&S.game==='draw'&&g.drawer===myId&&g.phase==='draw'&&!document.body.classList.contains('boss'));}
+function dqPt(e){const cv=$('#dqCv');const r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)*DQ_W/r.width),Math.round((e.clientY-r.top)*DQ_H/r.height)].map((v,i)=>Math.max(0,Math.min(i?DQ_H:DQ_W,v)));}
+function dqFlush(){LD.ft=null;if(!LD.buf.length||LD.si<0)return;const st=LD.strokes[LD.si];if(!st)return;act({type:'dseg',k:LD.key,s:LD.si,c:st.c,w:st.w,p:LD.buf});LD.buf=[];}
+document.addEventListener('pointerdown',e=>{
+  if(e.target.id!=='dqCv'||!dqCanDraw())return;e.preventDefault();
+  dqSyncCheck();const [x,y]=dqPt(e);
+  LD.down=true;LD.si=LD.strokes.length;const st={c:LD.c,w:LD.c==='#ffffff'?Math.max(12,LD.w*2):LD.w,p:[x,y]};LD.strokes.push(st);LD.buf=[x,y];
+  dqPaintSeg(Object.assign({},st,{p:[x,y,x,y]}),0);
+  if(!LD.ft)LD.ft=setTimeout(dqFlush,40);
+});
+document.addEventListener('pointermove',e=>{
+  if(!LD.down)return;if(!dqCanDraw()||!$('#dqCv')){LD.down=false;return;}
+  const [x,y]=dqPt(e),st=LD.strokes[LD.si];if(!st)return;
+  const n=st.p.length;if(Math.abs(st.p[n-2]-x)+Math.abs(st.p[n-1]-y)<2)return;
+  st.p.push(x,y);LD.buf.push(x,y);dqPaintSeg(st,n);
+  if(!LD.ft)LD.ft=setTimeout(dqFlush,40);
+});
+document.addEventListener('pointerup',()=>{if(LD.down){LD.down=false;clearTimeout(LD.ft);dqFlush();}});
+function sendGuess(){const el=$('#dgIn');if(!el)return;const v=el.value.trim();if(!v)return;el.value='';act({type:'dguess',t:v});}
+
+const GAMES={mine:MINE,bingo:BINGO,word:WORD,omok:OMOK,mafia:MAFIA,liar:LIAR,fruit:FRUIT,onecard:ONECARD,tetris:TETRIS,draw:DRAW};
 
 /* ===================== 화면 ===================== */
 const HOME_GAMES=[
@@ -2119,11 +2345,12 @@ const HOME_GAMES=[
   ['🔢','빙고','돌아가며 숫자 부르고 3줄 먼저 완성 (2~10명)','bingo'],
   ['💬','끝말잇기','제한시간 안에 단어 잇기, 두음법칙 OK (2~10명)','word'],
   ['⚫','오목','흑백 번갈아 5개 먼저 이으면 승리 (2명)','omok'],
-  ['🕴️','마피아','마피아·경찰·의사·시민, 토론과 투표로 범인 찾기 (6~10명)','mafia'],
+  ['🕴️','마피아','마피아·경찰·의사·시민, 토론과 투표로 범인 찾기 (5~10명)','mafia'],
   ['🤥','라이어 게임','한 명만 제시어를 몰라요, 힌트로 라이어 찾기 (3~10명)','liar'],
   ['🛎️','과일 종치기','같은 과일이 5개면 움직이는 종을 먼저 클릭 (2~6명)','fruit'],
   ['🃏','원카드','무늬·숫자 맞춰 내고 먼저 다 털기, 공격 카드 있음 (2~6명)','onecard'],
-  ['🧱','블록 쌓기 대전','줄을 지워 상대에게 방해줄 공격, 끝까지 살아남기 (1~4명)','tetris']
+  ['🧱','블록 쌓기 대전','줄을 지워 상대에게 방해줄 공격, 끝까지 살아남기 (1~6명)','tetris'],
+  ['🎨','그림 퀴즈','제시어 3개 중 골라 그리고, 나머지는 빨리 맞히기 (2~10명)','draw']
 ];
 function homeHTML(){
   const nm=esc(myName||ls('xlsmini-name')||'');
@@ -2198,6 +2425,7 @@ function myTurn(){
   if(S.game==='fruit')return FRUIT.myTurn();
   if(S.game==='onecard')return ONECARD.myTurn();
   if(S.game==='tetris')return TETRIS.myTurn();
+  if(S.game==='draw')return DRAW.myTurn();
   return false;
 }
 function formulaText(){
@@ -2220,12 +2448,14 @@ function render(){
   $('#namebox').textContent=boss?'E4':'B2';
   $('#stL').textContent=myTurn()?'계산':'준비';
   $('#stR').textContent=boss?'평균: 1,284  개수: 17  합계: 21,830':(S?'참가자 '+S.players.length+'/'+MAXP+' · 코드 '+S.code:'');
+  dqSyncCheck();
   const html=!S?homeHTML():S.phase==='lobby'?lobbyHTML():(S.phase==='result'?resultHTML():'')+GAMES[S.game].render();
   if(html!==lastHTML){
     const f=saveFocus();
     $('#content').innerHTML=html;lastHTML=html;
     restoreFocus(f);tick();
-    const w=$('#wIn')||$('#lhIn')||$('#lgIn');
+    if(S&&S.game==='draw'&&S.g&&S.phase!=='lobby')dqPaintAll();
+    const w=$('#wIn')||$('#lhIn')||$('#lgIn')||$('#dgIn');
     if(w&&!boss&&document.activeElement!==w&&document.activeElement!==$('#chatIn'))w.focus();
   }
   renderChat();
@@ -2256,6 +2486,10 @@ function tick(){
   });
   if((!S||S.phase==='lobby')&&rewardGate().ok&&cdUntil!==-1&&document.querySelector('[data-cd]')){cdUntil=-1;lastHTML=null;render();requestReward();}
   if(!document.querySelector('[data-cd]'))cdUntil=0;
+  document.querySelectorAll('[data-ocg]').forEach(el=>{
+    const r=+el.dataset.ocg-nowH();el.disabled=r>0;
+    el.textContent=r>0?'☝️ 원카드! ('+(r/1000).toFixed(1)+'초)':'☝️ 원카드!';
+  });
   document.querySelectorAll('[data-dl]').forEach(el=>{
     const r=(+el.dataset.dl-nowH())/1000;
     el.textContent=Math.max(0,Math.ceil(r))+'초';
@@ -2391,8 +2625,15 @@ $('#content').addEventListener('click',e=>{
     case 'ocsuit':ocGo(v);break;
     case 'ocgo':ocGo();break;
     case 'occancel':LOC.sel=[];lastHTML=null;render();break;
-    case 'ocdraw':act({type:'ocdraw'});break;
+    case 'ocdraw':LOC.pre=false;act({type:'ocdraw'});break;
     case 'ocone':act({type:'ocone'});break;
+    case 'dpick':act({type:'dpick',i:+v});break;
+    case 'dguess':sendGuess();break;
+    case 'dcol':LD.c=v;lastHTML=null;render();break;
+    case 'dsize':LD.w=+v;if(LD.c==='#ffffff')LD.c=DQ_COLORS[0];lastHTML=null;render();break;
+    case 'dundo':if(dqCanDraw()){LD.strokes.pop();LD.down=false;dqPaintAll();act({type:'dundo'});}break;
+    case 'dclear':if(dqCanDraw()){LD.strokes=[];LD.down=false;dqPaintAll();act({type:'dclear'});}break;
+    case 'ocpre':LOC.pre=!LOC.pre;lastHTML=null;render();break;
     case 'lforce':if(confirm('토론을 끝내고 투표로 넘어갈까요?'))act({type:'lforce'});break;
     case 'lvote':act({type:'lvote',t:v});break;
     case 'lguess':sendLiar('lguess','lgIn');break;
@@ -2465,12 +2706,17 @@ document.addEventListener('keydown',e=>{
   if((e.key===' '||e.code==='Space')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&S&&S.phase==='game'&&S.game==='fruit'&&!document.body.classList.contains('boss')){
     e.preventDefault();if(!e.repeat&&FRUIT.myTurn())act({type:'fflip'});return;
   }
+  // 원카드: 스페이스바 / O 키로 원카드 버튼
+  if(S&&S.phase==='game'&&S.game==='onecard'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!document.body.classList.contains('boss')&&(e.code==='Space'||e.code==='KeyO')){
+    const b=$('.oc-one');if(b){e.preventDefault();if(!e.repeat&&!b.disabled)act({type:'ocone'});return;}
+  }
   if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;
   const id=e.target.id;
   if(id==='codeIn'||(id==='nameIn'&&$('#codeIn').value.trim()))joinRoom();
   else if(id==='wIn')sendWord();
   else if(id==='lhIn')sendLiar('lhint','lhIn');
   else if(id==='lgIn')sendLiar('lguess','lgIn');
+  else if(id==='dgIn')sendGuess();
   else if(id==='chatIn'){const v=e.target.value.trim();if(v&&S){act({type:'chat',m:v});e.target.value='';}}
 });
 $('#bossBtn').onclick=$('#escChip').onclick=toggleBoss;

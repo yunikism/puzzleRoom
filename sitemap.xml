@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://yunikism.kr/</loc><lastmod>2026-12-30</lastmod></url>
-  <url><loc>https://yunikism.kr/games</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://yunikism.kr/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://yunikism.kr/games</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://yunikism.kr/game-mine</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://yunikism.kr/game-bingo</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://yunikism.kr/game-word</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://yunikism.kr/game-omok</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://yunikism.kr/game-mafia</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://yunikism.kr/game-mafia</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://yunikism.kr/game-liar</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://yunikism.kr/game-fruit</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://yunikism.kr/game-onecard</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://yunikism.kr/game-tetris</loc><lastmod>2026-12-30</lastmod></url>
-  <url><loc>https://yunikism.kr/guide</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://yunikism.kr/updates</loc><lastmod>2026-12-30</lastmod></url>
-  <url><loc>https://yunikism.kr/about</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://yunikism.kr/game-onecard</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://yunikism.kr/game-tetris</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://yunikism.kr/game-draw</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://yunikism.kr/guide</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://yunikism.kr/updates</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://yunikism.kr/about</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://yunikism.kr/contact</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://yunikism.kr/privacy</loc><lastmod>2026-11-30</lastmod></url>
 </urlset>
