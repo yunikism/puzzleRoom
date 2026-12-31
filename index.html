@@ -205,8 +205,9 @@ body.nomemo #side{display:none}
 .oc-atk{background:#ffc7ce;color:#9c0006;border:2px solid #c00000;font-weight:800;font-size:18px;padding:4px 10px;display:inline-block;line-height:1.4}
 .oc-atk small{display:block;font-size:12px;font-weight:600}
 .xb.oc-one{background:#c00000;color:#fff;border-color:#900;font-weight:700;height:30px;animation:shareGlow 1s infinite}
-.xb.oc-one:disabled{background:#d9d9d9;color:#666;border-color:#bfbfbf;animation:none}
-.xb.oc-pre.on{background:#e2efda;border-color:#548235;color:#375623;font-weight:700}
+.oc-arena{position:relative;width:640px;max-width:100%;height:120px;margin:8px 0;border:1px dashed #a6a6a6;background:#fafafa}
+.oc-arena .oc-one{position:absolute;z-index:2;white-space:nowrap}
+.oc-arena-msg{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:12px;color:#7f7f7f;pointer-events:none}.oc-arena-msg.bad{color:#c00000;font-weight:700}
 .oc-sbtn{font-size:18px;height:30px;min-width:40px}.oc-sbtn.red{color:#c00000}
 .oc-back{color:#4472c4;letter-spacing:-2px;font-size:11px}
 /* tetris-like */
@@ -1635,8 +1636,7 @@ const ocSuit=c=>c[0];
 const ocRank=c=>c.slice(1);
 const ocJoker=c=>c[0]==='X';
 const ocAtk=c=>c==='XC'?7:c==='XB'?5:c==='SA'?5:ocRank(c)==='A'?3:ocRank(c)==='2'?2:0;
-const LOC={sel:[],pre:false};
-const OC_GRACE=1500; // 원카드가 된 사람만 먼저 누를 수 있는 시간(ms)
+const LOC={sel:[]};
 const ONECARD={
   name:'원카드',sheet:'카드정산',min:2,max:6,
   desc:'무늬나 숫자를 맞춰 내고 먼저 다 털면 승리! 공격(2·A·조커), J·Q·K·7 특수 카드, 원카드 버튼',
@@ -1727,7 +1727,7 @@ const ONECARD={
     }
     g.log.push(msgt);g.last=last;
     if(!hand.length){g.log.push('🎉 '+this.nm(pid)+' 님이 카드를 다 털었어요!');this.finish(pid);return;}
-    if(hand.length===1){g.oneCard={id:pid,done:!!one,at:Date.now()};if(one)g.log.push('☝️ '+this.nm(pid)+' 님 "원카드!" 미리 선언 성공');}
+    if(hand.length===1)g.oneCard={id:pid,done:false,at:Date.now(),x:Math.random(),y:Math.random()}; // 버튼 위치는 매번 랜덤
     else if(g.oneCard&&g.oneCard.id===pid)g.oneCard=null;
     if(step===0)this.arm();else this.advance(step);
     broadcast();
@@ -1744,7 +1744,6 @@ const ONECARD={
   },
   oneCardPress(pid){
     const g=S.g;const oc=g.oneCard;if(!oc||oc.done||g.out[pid])return;
-    if(pid!==oc.id&&Date.now()-oc.at<OC_GRACE)return; // 처음 1.5초는 본인만
     oc.done=true;
     if(pid===oc.id)g.log.push('☝️ '+this.nm(pid)+' 님 "원카드!" 선언 성공');
     else{
@@ -1798,11 +1797,13 @@ const ONECARD={
     h+='<div>남은 덱: '+g.deckN+'장</div>';
     if(g.attack>0)h+='<div class="oc-atk">⚔️ 공격 +'+g.attack+' 누적!<small>공격 카드로 받아치거나 '+g.attack+'장 먹기</small></div>';
     h+='</div></div>';
-    // 원카드 버튼 (누구나)
-    if(play&&g.oneCard&&!g.oneCard.done&&!g.out[myId]&&g.order.includes(myId)){
-      const mine=g.oneCard.id===myId;
-      const wait=!mine&&nowH()<(g.oneCard.at||0)+OC_GRACE;
-      h+='<div class="bar"><button class="xb oc-one" data-a="ocone"'+(mine?'':' data-ocg="'+((g.oneCard.at||0)+OC_GRACE)+'"')+(wait?' disabled':'')+'>☝️ 원카드!</button><span class="'+(mine?'bad':'stat')+'">'+(mine?'카드가 1장! 1.5초 안에 누르세요! (스페이스바 / O 키도 돼요)':nm(g.oneCard.id)+' 님이 1장 남았어요! 1.5초 뒤부터 먼저 누르면 벌칙 1장')+'</span></div>';
+    // 원카드 버튼 (누구나) — 과일 종치기처럼 매번 랜덤한 자리에 떠요
+    if(play&&!g.out[myId]&&g.order.includes(myId)){
+      const oc=g.oneCard&&!g.oneCard.done?g.oneCard:null,mine=oc&&oc.id===myId;
+      h+='<div class="oc-arena">';
+      if(oc)h+='<button class="xb oc-one" data-a="ocone" style="left:'+((oc.x||0)*82).toFixed(1)+'%;top:'+((oc.y||0)*62).toFixed(1)+'%">☝️ 원카드!</button><div class="oc-arena-msg '+(mine?'bad':'')+'">'+(mine?'카드가 1장! 버튼을 먼저 누르세요!':nm(oc.id)+' 님이 1장! 먼저 누르면 벌칙 1장')+'</div>';
+      else h+='<div class="oc-arena-msg">누군가 카드가 1장 남으면 이 칸 어딘가에 ☝️ 원카드! 버튼이 떠요</div>';
+      h+='</div>';
     }
     // 내 손패
     const hand=(g.hands&&g.hands[myId])||[];
@@ -1825,10 +1826,8 @@ const ONECARD={
           h+='<div class="bar"><span class="stat">선택 '+sel.length+'장:</span>'+sel.map(c=>this.cardHTML(c,'mini')).join('');
           if(r0==='7')h+='<span class="stat">바꿀 무늬 →</span>'+Object.keys(OC_SUIT).map(s=>'<button class="xb oc-sbtn'+(s==='H'||s==='D'?' red':'')+'" data-a="ocsuit" data-v="'+s+'">'+OC_SUIT[s]+'</button>').join('');
           else h+='<button class="xb pri" data-a="ocgo">'+sel.length+'장 내기</button>';
-          if(hand.length-sel.length===1)h+='<button class="xb oc-pre'+(LOC.pre?' on':'')+'" data-a="ocpre">☝️ 원카드 같이 선언 '+(LOC.pre?'✔':'')+'</button>';
           h+='<button class="xb" data-a="occancel">취소</button></div>';
         }else if(my){
-          if(hand.length===2)h+='<div class="bar"><button class="xb oc-pre'+(LOC.pre?' on':'')+'" data-a="ocpre">☝️ 원카드 미리 선언 '+(LOC.pre?'✔ (켜짐)':'')+'</button><span class="hint">켜 두고 카드를 내면 1장 남는 순간 자동으로 원카드!</span></div>';
           h+='<div class="bar"><button class="xb" data-a="ocdraw">🂠 카드 먹기 ('+(g.attack>0?g.attack:1)+'장)</button><span class="hint">낼 카드가 없으면 먹고 차례를 넘겨요</span></div>';
         }
       }
@@ -1854,13 +1853,13 @@ function ocPlayClick(c){
   const g=ONECARD.view(),hand=(g.hands&&g.hands[myId])||[];
   if(!LOC.sel.length){
     const same=!ocJoker(c)&&hand.some(x=>x!==c&&!ocJoker(x)&&ocRank(x)===ocRank(c));
-    if(!same&&ocRank(c)!=='7'){act({type:'ocplay',cs:[c],one:LOC.pre});LOC.pre=false;return;} // 같은 숫자가 없으면 바로 내기
+    if(!same&&ocRank(c)!=='7'){act({type:'ocplay',cs:[c]});return;} // 같은 숫자가 없으면 바로 내기
     LOC.sel=[c];
   }else if(LOC.sel.includes(c)){if(c!==LOC.sel[0])LOC.sel=LOC.sel.filter(x=>x!==c);}
   else LOC.sel.push(c);
   lastHTML=null;render();
 }
-function ocGo(suit){const cs=LOC.sel.slice();LOC.sel=[];if(cs.length)act({type:'ocplay',cs,s:suit,one:LOC.pre});LOC.pre=false;}
+function ocGo(suit){const cs=LOC.sel.slice();LOC.sel=[];if(cs.length)act({type:'ocplay',cs,s:suit});}
 
 /* ===================== 게임 9: 블록 쌓기 대전 (1~6명) ===================== */
 const TB_W=10,TB_H=20;
@@ -2486,10 +2485,6 @@ function tick(){
   });
   if((!S||S.phase==='lobby')&&rewardGate().ok&&cdUntil!==-1&&document.querySelector('[data-cd]')){cdUntil=-1;lastHTML=null;render();requestReward();}
   if(!document.querySelector('[data-cd]'))cdUntil=0;
-  document.querySelectorAll('[data-ocg]').forEach(el=>{
-    const r=+el.dataset.ocg-nowH();el.disabled=r>0;
-    el.textContent=r>0?'☝️ 원카드! ('+(r/1000).toFixed(1)+'초)':'☝️ 원카드!';
-  });
   document.querySelectorAll('[data-dl]').forEach(el=>{
     const r=(+el.dataset.dl-nowH())/1000;
     el.textContent=Math.max(0,Math.ceil(r))+'초';
@@ -2625,7 +2620,7 @@ $('#content').addEventListener('click',e=>{
     case 'ocsuit':ocGo(v);break;
     case 'ocgo':ocGo();break;
     case 'occancel':LOC.sel=[];lastHTML=null;render();break;
-    case 'ocdraw':LOC.pre=false;act({type:'ocdraw'});break;
+    case 'ocdraw':act({type:'ocdraw'});break;
     case 'ocone':act({type:'ocone'});break;
     case 'dpick':act({type:'dpick',i:+v});break;
     case 'dguess':sendGuess();break;
@@ -2633,7 +2628,6 @@ $('#content').addEventListener('click',e=>{
     case 'dsize':LD.w=+v;if(LD.c==='#ffffff')LD.c=DQ_COLORS[0];lastHTML=null;render();break;
     case 'dundo':if(dqCanDraw()){LD.strokes.pop();LD.down=false;dqPaintAll();act({type:'dundo'});}break;
     case 'dclear':if(dqCanDraw()){LD.strokes=[];LD.down=false;dqPaintAll();act({type:'dclear'});}break;
-    case 'ocpre':LOC.pre=!LOC.pre;lastHTML=null;render();break;
     case 'lforce':if(confirm('토론을 끝내고 투표로 넘어갈까요?'))act({type:'lforce'});break;
     case 'lvote':act({type:'lvote',t:v});break;
     case 'lguess':sendLiar('lguess','lgIn');break;
@@ -2705,10 +2699,6 @@ document.addEventListener('keydown',e=>{
   // 과일 종치기: 스페이스바로 카드 뒤집기 (입력칸에 있을 땐 제외)
   if((e.key===' '||e.code==='Space')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&S&&S.phase==='game'&&S.game==='fruit'&&!document.body.classList.contains('boss')){
     e.preventDefault();if(!e.repeat&&FRUIT.myTurn())act({type:'fflip'});return;
-  }
-  // 원카드: 스페이스바 / O 키로 원카드 버튼
-  if(S&&S.phase==='game'&&S.game==='onecard'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!document.body.classList.contains('boss')&&(e.code==='Space'||e.code==='KeyO')){
-    const b=$('.oc-one');if(b){e.preventDefault();if(!e.repeat&&!b.disabled)act({type:'ocone'});return;}
   }
   if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;
   const id=e.target.id;
